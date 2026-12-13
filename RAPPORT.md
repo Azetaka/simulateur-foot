@@ -161,3 +161,31 @@ Deux variantes passent par le test : paramètres figés au point d'arrêt, et pa
 - Séparer attaque et défense n'apporte donc rien de mesurable sur les points finaux. L'Elo pondéré par l'écart de buts capte déjà l'essentiel.
 - Comme Elo, Dixon-Coles a besoin de son incertitude pour des fourchettes honnêtes : figé, il laisse 12 à 17 % des clubs hors de la fourchette à 95 %. L'incertitude d'estimation (Laplace) corrige presque tout, sans faire évoluer les forces pendant la saison.
 - Ce résultat reste utile pour la suite : Rue et Salvesen, c'est Dixon-Coles avec des forces qui évoluent dans le temps. S'il fait mieux, ce sera grâce à la dynamique, pas à la séparation attaque-défense.
+
+## Mise à jour (Rue et Salvesen)
+
+**Le modèle** (`rue_salvesen.py`). La structure de Dixon-Coles (attaque et défense par club, buts selon une loi de Poisson), mais l'attaque et la défense de chaque club suivent un **mouvement brownien** : entre deux matchs espacés de Δt jours, elles bougent au hasard avec une variance τ² × Δt. Le modèle sait donc à quel point il connaît chaque club, et que cette connaissance s'use avec le temps (trêve d'été comprise).
+
+**Estimation.** Rue et Salvesen utilisent un échantillonneur MCMC, trop lent pour tourner à chaque prévision (il aurait fallu le faire tourner dans la tâche GitHub et enregistrer les tirages). On utilise à la place un **filtre bayésien approché** : on parcourt les matchs dans l'ordre, chaque club a une loi normale sur (attaque, défense), sa variance grandit entre deux matchs, et chaque résultat la met à jour (approximation de Laplace). Les liens entre clubs créés par chaque match sont oubliés, comme dans Glicko. Le filtre tourne en 0,2 seconde sur cinq saisons : il peut tourner dans l'application, sans fichier de tirages.
+
+**Réglages, choisis sur le seul historique.** τ², la variance de départ P0 et le niveau de départ des nouveaux venus (attaque, défense) sont ceux dont le filtre prédit le mieux les matchs passés, chacun avant de le voir, championnat par championnat. En Ligue 1, τ² ≈ 1·10⁻⁴ par jour : la force d'un club bouge d'environ 0,17 (en log des buts) sur une saison. Le niveau de départ des nouveaux venus ne peut pas être repris de Dixon-Coles : il s'y confond avec la force propre des clubs qui ne restent qu'une saison et en sort trop proche de 0. Repris tel quel, il surestimait les promus de 3 points à la 5e journée.
+
+**Prévision.** À chaque simulation, on tire la force de chaque club au point d'arrêt, puis sa trajectoire jusqu'à chacun de ses matchs restants : un club en forme le reste d'un match à l'autre dans une même simulation, et l'incertitude grandit avec l'éloignement du match.
+
+**Résultats (six championnats, saisons 2324 à 2526).**
+
+| Méthode | Écart J5 | J11 | J20 | Dans 80 % (J5 / J11 / J20) | Dans 95 % |
+|---|---|---|---|---|---|
+| Elo évolutif (actuel) | 7,61 | 6,12 | 4,71 | 81 / 83 / 81 % | 95 / 95 / 95 % |
+| Dixon-Coles + incertitude | 7,93 | 6,12 | 4,62 | 77 / 82 / 82 % | 92 / 95 / 93 % |
+| **Rue-Salvesen** | **7,71** | **5,96** | **4,50** | 82 / 85 / 83 % | 96 / 97 / 94 % |
+
+Écart de Rue-Salvesen avec Elo évolutif, club par club, intervalle à 95 % : +0,09 [−0,17 ; +0,37] à la 5e journée, −0,16 [−0,34 ; +0,03] à la 11e, −0,22 [−0,33 ; −0,10] à la 20e.
+
+**Ce que ça dit.**
+
+- **Rue-Salvesen est la meilleure des trois méthodes**, mais de peu : à égalité avec Elo en début de saison, meilleur ensuite, nettement à la 20e journée. Le gain (0,2 point) est loin du 1,3 point qui sépare Elo du hasard pur : l'essentiel de l'écart restant vient du hasard des matchs et de ce qui manque aux données (blessures, transferts, entraîneurs).
+- Comme Dixon-Coles sans dynamique ne faisait pas mieux qu'Elo, le gain vient du mouvement des forces et de leur incertitude, pas de la séparation attaque-défense.
+- Ses fourchettes sont honnêtes, un peu larges à la 11e journée (85 % des clubs dans la fourchette à 80 %).
+
+**Prudence.** Deux choix de construction ont été guidés par des diagnostics sur les saisons de test : le niveau de départ des nouveaux venus (Dixon-Coles et Rue-Salvesen) et le réglage automatique de Dixon-Coles sur la saison précédente. Les valeurs elles-mêmes sont choisies sans voir ces saisons, mais ces corrections n'auraient pas été cherchées sans elles. Le suivi en direct de la saison 2627 (pronostics enregistrés avant les matchs) dira si l'avantage tient.
