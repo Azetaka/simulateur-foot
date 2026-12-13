@@ -20,6 +20,7 @@ from simulateur_foot.interface.commun import (
     actualiser,
     donnees,
     ecusson,
+    niveaux,
     nom_saison,
     prochaine_journee,
     version_donnees,
@@ -71,7 +72,8 @@ st.query_params["championnat"] = st.session_state.dernier_championnat = code
 regles = CHAMPIONNATS[code]
 version = version_donnees()
 
-matchs, notes = donnees(code, version)
+matchs, etat = donnees(code, version)
+niveaux_du_jour = niveaux(code, version)
 saison = matchs[matchs["Saison"] == SAISON_EN_COURS]
 table_actuelle = classement(saison)
 rangs_actuels = {club: i + 1 for i, club in enumerate(table_actuelle.index)}
@@ -86,13 +88,13 @@ st.html(f"""
   à partir des résultats du championnat depuis 2021.</p>
 </div>{ecusson(chemin_championnat(code), "ecusson-ligue", regles.nom)}</div>
 <div class="etapes">
-  <div class="etape"><b><span class="num">1</span>Une note par club</b>
-    <span>Chaque club a une note Elo : il gagne des points quand il bat un adversaire, il en perd
-    quand il s'incline. Plus la surprise est grande, et plus la victoire est large, plus la note bouge.
-    1500 = club moyen.</span></div>
+  <div class="etape"><b><span class="num">1</span>Une attaque et une défense par club</b>
+    <span>Chaque club a une force en attaque et en défense, mesurée en buts contre un club moyen.
+    Elle est revue après chaque match, et le modèle sait à quel point il la connaît : une force
+    qui n'a pas été vue depuis longtemps est moins sûre.</span></div>
   <div class="etape"><b><span class="num">2</span>Des probabilités par match</b>
-    <span>L'écart de notes entre les deux clubs, plus un bonus pour l'équipe qui reçoit, donne
-    les chances de victoire, de nul et de défaite, puis celles de chaque score.</span></div>
+    <span>L'attaque de l'un face à la défense de l'autre, plus l'avantage du terrain, donne les
+    buts attendus de chaque club, puis les chances de chaque score et de chaque issue.</span></div>
   <div class="etape"><b><span class="num">3</span>Des milliers de saisons</b>
     <span>On joue au hasard tous les matchs restants, selon ces chances, des milliers de fois.
     On compte ensuite combien de fois chaque club finit champion, en haut du tableau ou relégué.</span></div>
@@ -128,7 +130,7 @@ affiches_annoncees = tuple(sorted(zip(prochains["HomeTeam"], prochains["AwayTeam
 
 # Ce que les onglets reçoivent : le championnat choisi et ses données
 ctx = SimpleNamespace(
-    affiches_annoncees=affiches_annoncees, c=c, chances_modele=chances_modele, code=code, inconnus=inconnus, matchs=matchs, notes=notes,
+    affiches_annoncees=affiches_annoncees, c=c, chances_modele=chances_modele, code=code, inconnus=inconnus, matchs=matchs, niveaux=niveaux_du_jour, etat=etat,
     prochains=prochains, rangs_actuels=rangs_actuels, regles=regles, saison=saison,
     table_actuelle=table_actuelle, version=version)
 

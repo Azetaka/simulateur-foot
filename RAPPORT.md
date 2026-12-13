@@ -189,3 +189,12 @@ Deux variantes passent par le test : paramètres figés au point d'arrêt, et pa
 - Ses fourchettes sont honnêtes, un peu larges à la 11e journée (85 % des clubs dans la fourchette à 80 %).
 
 **Prudence.** Deux choix de construction ont été guidés par des diagnostics sur les saisons de test : le niveau de départ des nouveaux venus (Dixon-Coles et Rue-Salvesen) et le réglage automatique de Dixon-Coles sur la saison précédente. Les valeurs elles-mêmes sont choisies sans voir ces saisons, mais ces corrections n'auraient pas été cherchées sans elles. Le suivi en direct de la saison 2627 (pronostics enregistrés avant les matchs) dira si l'avantage tient.
+
+## Mise à jour (intégration de Rue et Salvesen dans l'appli)
+
+L'appli utilise désormais Rue et Salvesen pour tout : probabilités des matchs, grille des scores, simulation de fin de saison, pronostics enregistrés chaque semaine et onglet Fiabilité. Le module `prevision.py` fait le lien entre le modèle et l'interface.
+
+- La « note Elo » affichée est remplacée par un **niveau en buts** : buts marqués moins buts encaissés par match face à un adversaire moyen, sur terrain neutre. Paris SG est à environ +1,5 aujourd'hui ; l'avantage du terrain vaut environ 0,24 but.
+- La simulation de fin de saison tire, pour chaque saison simulée, une trajectoire des forces (elles continuent d'évoluer pendant les matchs restants). L'option « Tenir compte de l'incertitude sur les forces » peut être coupée pour comparer.
+- Le modèle est réglé une fois par championnat au chargement de l'appli (quelques secondes), puis mis en cache.
+- L'ancien modèle Elo (`force_clubs.py`, `prediction.py`, `scores.py`) reste dans le dépôt : il sert de référence à `uv run simulateur-foot evaluation` et aux commandes en ligne existantes.

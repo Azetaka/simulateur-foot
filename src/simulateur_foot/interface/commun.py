@@ -7,7 +7,9 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from simulateur_foot import calendrier_saison
 from simulateur_foot import joueurs as stats_joueurs
+from simulateur_foot import prevision
 from simulateur_foot import pronostics as suivi_pronostics
 from simulateur_foot.championnats import CHAMPIONNATS
 from simulateur_foot.collecte_resultats import (
@@ -15,32 +17,22 @@ from simulateur_foot.collecte_resultats import (
     charger_prochains_matchs,
     mettre_a_jour,
 )
-from simulateur_foot.force_clubs import evolution_recente
 from simulateur_foot.logos import url as logos_url
 from simulateur_foot.modele import (
     RESULTATS,
     SAISON_TEST,
     SAISONS_ENTRAINEMENT,
-    evaluer,
+    pertes_brier,
+    pertes_log,
     proba_frequences,
-    proba_logistique_forces,
     selection,
 )
-from simulateur_foot.prediction import (
-    SAISON_EN_COURS,
-    charger_forces,
-    entrainer,
-    probabilites,
-)
-from simulateur_foot.scores import entrainer_scores
+from simulateur_foot.prediction import SAISON_EN_COURS
 from simulateur_foot.simulation import (
     classement,
-    difficulte_calendrier,
     matchs_restants,
     points_attendus,
     resume,
-    simuler,
-    simuler_notes_evolutives,
 )
 
 # Jetons de couleur. Données : palette validée pour les daltoniens (domicile, nul, extérieur).
@@ -334,36 +326,55 @@ def version_donnees():
     return FICHIER.stat().st_mtime
 
 
-@st.cache_data
+@st.cache_resource
 def donnees(code, version):
-    matchs, notes = charger_forces(code)
-    return matchs, pd.Series(notes).sort_values(ascending=False)
+    """Matchs avec forces et chances d'avant-match, et état des forces du jour (prevision.charger)."""
+    return prevision.charger(code)
 
 
-@st.cache_resource
-def modele_retenu(code, version):
-    matchs, _ = donnees(code, version)
-    return entrainer(matchs)
+@st.cache_data
+def niveaux(code, version):
+    """Niveau du jour des clubs de la saison en cours, du plus fort au plus faible."""
+    matchs, etat = donnees(code, version)
+    saison = matchs[matchs["Saison"] == SAISON_EN_COURS]
+    clubs = sorted(set(saison["HomeTeam"]) | set(saison["AwayTeam"]))
+    return prevision.forces(etat, clubs)["niveau"].sort_values(ascending=False)
 
 
-@st.cache_resource
-def modele_scores_retenu(code, version):
-    matchs, _ = donnees(code, version)
-    return entrainer_scores(matchs)
+def niveau_avant(saison, club):
+    """Niveaux d'avant-match du club, match par match, dans l'ordre des dates."""
+    siens = saison[(saison["HomeTeam"] == club) | (saison["AwayTeam"] == club)].sort_values("Date")
+    return np.where(siens["HomeTeam"] == club, siens["niveau_dom"], siens["niveau_ext"])
+
+
+def difficulte_calendrier(etat, restants, niveaux_du_jour):
+    """Niveau moyen des adversaires restants de chaque club, terrain compris.
+
+    Un adversaire chez qui l'on se déplace compte pour son niveau plus la moitié de l'avantage
+    du terrain (en buts), un adversaire que l'on reçoit pour son niveau moins cette moitié.
+    """
+    demi = prevision.avantage_terrain(etat) / 2
+    lignes = pd.concat([
+        pd.DataFrame({"club": restants["HomeTeam"].to_numpy(),
+                      "adversaire": restants["AwayTeam"].map(niveaux_du_jour).to_numpy() - demi}),
+        pd.DataFrame({"club": restants["AwayTeam"].to_numpy(),
+                      "adversaire": restants["HomeTeam"].map(niveaux_du_jour).to_numpy() + demi}),
+    ])
+    return lignes.groupby("club")["adversaire"].mean()
 
 
 @st.cache_data
 def forces_du_jour(code, version):
-    """Chaque club avec sa note, sa variation sur 5 matchs, son rang au classement et son calendrier restant."""
-    matchs, notes = donnees(code, version)
+    """Chaque club : buts pour et contre, niveau, incertitude, variation sur 5 matchs, rang, calendrier."""
+    matchs, etat = donnees(code, version)
     saison = matchs[matchs["Saison"] == SAISON_EN_COURS]
     table = classement(saison)
-    forces = pd.DataFrame({"note": notes})
-    forces["variation"] = evolution_recente(saison, notes)
-    forces["rang"] = pd.Series({club: i + 1 for i, club in enumerate(table.index)})
+    forces = prevision.forces(etat, list(table.index))
+    forces["variation"] = [forces.loc[club, "niveau"] - niveau_avant(saison, club)[-5:][0] for club in forces.index]
+    forces["rang"] = range(1, len(table) + 1)
     forces["joues"] = table["joues"]
-    forces["calendrier"] = difficulte_calendrier(matchs_restants(saison), notes)
-    return forces.sort_values("note", ascending=False)
+    forces["calendrier"] = difficulte_calendrier(etat, matchs_restants(saison), forces["niveau"])
+    return forces.sort_values("niveau", ascending=False)
 
 
 @st.cache_data
@@ -383,41 +394,34 @@ def forme_recente(code, version, club, nb=5):
 
 
 @st.cache_data
-def fin_de_saison(code, version, nb, graine, evolutives=True, premiers=()):
-    """premiers : affiches annoncées pour la prochaine journée, jouées en premier dans chaque simulation."""
-    matchs, notes = donnees(code, version)
+def fin_de_saison(code, version, nb, graine, incertitude=True, premiers=()):
+    """premiers : affiches annoncées pour la prochaine journée, placées en tête du calendrier estimé."""
+    matchs, etat = donnees(code, version)
     saison = matchs[matchs["Saison"] == SAISON_EN_COURS]
     table = classement(saison)
-    restants = matchs_restants(saison)
-    if evolutives:
-        points, rangs = simuler_notes_evolutives(table, restants, notes, modele_retenu(code, version),
-                                                 nb, graine, modele_scores=modele_scores_retenu(code, version),
-                                                 premiers=set(premiers))
-    else:
-        proba = probabilites(modele_retenu(code, version), restants["HomeTeam"].map(notes).to_numpy(),
-                             restants["AwayTeam"].map(notes).to_numpy())
-        points, rangs = simuler(table, restants, proba, nb, graine)
+    restants = prevision.dater_restants(etat, matchs_restants(saison), calendrier_saison.charger(code, saison),
+                                        graine, set(premiers))
+    points, rangs = prevision.simuler(etat, table, restants, nb, graine, incertitude)
     synthese = resume(table, points, rangs, CHAMPIONNATS[code])
     bas, haut = np.percentile(points, [10, 90], axis=0)
     fourchette = pd.DataFrame({"bas": bas, "haut_points": haut}, index=table.index)
-    # Pronostic d'avant-match de chaque match déjà joué : notes Elo du jour du match
-    proba_jouees = probabilites(modele_retenu(code, version), saison["force_dom"].to_numpy(),
-                                saison["force_ext"].to_numpy())
-    fourchette["prevus"] = points_attendus(saison, proba_jouees)
+    # Pronostic d'avant-match de chaque match déjà joué : forces de la veille du match
+    fourchette["prevus"] = points_attendus(saison, saison[RESULTATS])
     # Arrondi au dixième, + 0.0 pour éviter d'afficher « -0.0 »
     fourchette["ecart"] = (table["points"] - fourchette["prevus"]).round(1) + 0.0
-    fourchette["calendrier"] = difficulte_calendrier(restants, notes)
+    fourchette["calendrier"] = difficulte_calendrier(etat, restants, prevision.forces(etat, table.index)["niveau"])
     return synthese.join(fourchette), rangs, list(table.index), len(restants)
 
 
 @st.cache_data
 def joueurs_projetes(code, version, version_joueurs):
     """Meilleurs buteurs et passeurs du championnat, leur projection, et les clubs ESPN non reconnus."""
-    matchs, notes = donnees(code, version)
+    matchs, etat = donnees(code, version)
     saison = matchs[matchs["Saison"] == SAISON_EN_COURS]
     tous = stats_joueurs.charger()
-    calendrier = stats_joueurs.facteur_calendrier(saison, matchs_restants(saison), notes,
-                                                  modele_scores_retenu(code, version))
+    restants = matchs_restants(saison)
+    restants["lam"], restants["mu"] = prevision.buts_attendus(etat, restants["HomeTeam"], restants["AwayTeam"])
+    calendrier = stats_joueurs.facteur_calendrier(saison, restants)
     inconnus = stats_joueurs.clubs_non_reconnus(tous, set(saison["HomeTeam"]) | set(saison["AwayTeam"]), code)
     return stats_joueurs.projeter(tous, saison, code, calendrier=calendrier), inconnus
 
@@ -440,17 +444,26 @@ def donnees_joueurs():
 
 @st.cache_data
 def prochaine_journee(code, version, version_prochains):
-    """Matchs annoncés et chances du modèle avec les notes du jour ; nombre de matchs écartés."""
-    matchs, notes = donnees(code, version)
+    """Matchs annoncés et chances du modèle avec les forces du jour ; nombre de matchs écartés."""
+    matchs, etat = donnees(code, version)
     prochains = charger_prochains_matchs(code, matchs[matchs["Saison"] == SAISON_EN_COURS])
-    connus = prochains["HomeTeam"].isin(notes.index) & prochains["AwayTeam"].isin(notes.index)
+    connus = prochains["HomeTeam"].isin(etat.clubs) & prochains["AwayTeam"].isin(etat.clubs)
     prochains = prochains[connus].reset_index(drop=True)
-    if prochains.empty:  # rien d'annoncé : le modèle refuse un tableau vide
-        vide = pd.DataFrame(columns=RESULTATS, dtype=float)
-        return prochains, vide, int((~connus).sum())
-    modele = probabilites(modele_retenu(code, version), prochains["HomeTeam"].map(notes).to_numpy(),
-                          prochains["AwayTeam"].map(notes).to_numpy())
-    return prochains, modele, int((~connus).sum())
+    chances = prevision.probabilites(etat, prochains["HomeTeam"], prochains["AwayTeam"], prochains["Date"])
+    return prochains, chances, int((~connus).sum())
+
+
+@st.cache_data
+def chances_matchs(code, version, dom, ext, dates=None):
+    """Chances A, D, H d'une liste d'affiches (tuples), à leurs dates si on les donne."""
+    _, etat = donnees(code, version)
+    return prevision.probabilites(etat, list(dom), list(ext), None if dates is None else list(dates))
+
+
+@st.cache_data
+def grille_scores(code, version, dom, ext):
+    _, etat = donnees(code, version)
+    return prevision.grille_scores(etat, dom, ext)
 
 
 @st.cache_data
@@ -462,13 +475,13 @@ def bilan_pronostics(code, version, version_pronostics):
 
 @st.cache_data
 def fiabilite(code, version):
+    """Chances annoncées avant chaque match de la saison test, et scores face à la référence."""
+    test, proba = prevision.predictions_saison_test(code, SAISON_TEST)
     matchs, _ = donnees(code, version)
-    scores = {}
-    for nom, predire in [("modele", proba_logistique_forces), ("frequences", proba_frequences)]:
-        _, log_test, brier_test = evaluer(predire, matchs)
-        scores[nom] = (log_test.mean(), brier_test.mean())
-    test = selection(matchs, [SAISON_TEST])
-    proba = proba_logistique_forces(selection(matchs, SAISONS_ENTRAINEMENT), test)
+    reference = proba_frequences(selection(matchs, SAISONS_ENTRAINEMENT), test)
+    proba.index = reference.index = test.index
+    scores = {nom: (pertes_log(p, test["FTR"]).mean(), pertes_brier(p, test["FTR"]).mean())
+              for nom, p in [("modele", proba), ("frequences", reference)]}
     return scores, proba, test
 
 

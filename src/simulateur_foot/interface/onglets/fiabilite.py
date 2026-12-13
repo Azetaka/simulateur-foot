@@ -16,7 +16,7 @@ from simulateur_foot.interface.commun import (
     nom_saison,
     pourcent,
 )
-from simulateur_foot.modele import RESULTATS, SAISON_TEST, SAISONS_ENTRAINEMENT
+from simulateur_foot.modele import RESULTATS, SAISON_TEST
 
 
 def afficher(ctx):
@@ -28,10 +28,10 @@ def afficher(ctx):
     reel = test["FTR"]
     explication(
         f"Pour savoir si les chances annoncées sont crédibles, on a fait un examen à l'aveugle : le modèle "
-        f"a appris sur les saisons {', '.join(nom_saison(s) for s in SAISONS_ENTRAINEMENT)}, puis il a "
-        f"prédit les {len(test)} matchs de la saison {nom_saison(SAISON_TEST)} sans les avoir vus. "
-        "On compare ici ses prédictions à ce qui s'est vraiment passé. Le simulateur utilise ensuite "
-        f"le même modèle, réentraîné en ajoutant {nom_saison(SAISON_TEST)}.")
+        f"a été réglé sur les saisons d'avant {nom_saison(SAISON_TEST)}, puis il a prédit chacun des "
+        f"{len(test)} matchs de cette saison la veille, sans connaître son résultat, en revoyant les "
+        "forces des clubs après chaque match, comme il le fait en conditions réelles. On compare ici "
+        "ses prédictions à ce qui s'est vraiment passé.")
 
     st.subheader("Et cette saison ? Le suivi en direct")
     fichier_suivi = suivi_pronostics.FICHIER_PRONOSTICS
@@ -114,7 +114,7 @@ def afficher(ctx):
                         .properties(height=380), width="stretch")
         st.caption("Chaque point regroupe un cinquième des matchs de la saison test. Le modèle n'annonce "
                    f"jamais plus de {pourcent(proba_test['D'].max())} de chances de match nul : il "
-                   "repère mal les matchs serrés, une limite connue des modèles fondés sur la seule note.")
+                   "repère mal les matchs serrés, une limite connue des modèles fondés sur les seuls résultats.")
 
     with fiab_gauche:
         st.subheader(f"Les plus grosses surprises de {nom_saison(SAISON_TEST)}")
@@ -143,5 +143,6 @@ def afficher(ctx):
             "bas, mieux c'est**. La log-loss punit sévèrement une grosse erreur d'assurance (annoncer 5 % "
             "pour un résultat qui arrive). La référence annonce les mêmes chances pour tous les matchs : "
             "les fréquences moyennes de victoire à domicile, de nul et de victoire à l'extérieur. "
-            "La comparaison avec un modèle plus riche (forme, repos, promus) est détaillée dans "
-            "`RAPPORT.md` et se relance avec `uv run simulateur-foot modele`.")
+            "Le choix du modèle (Rue et Salvesen, face à Elo et Dixon-Coles, sur la précision des points "
+            "de fin de saison) est détaillé dans `RAPPORT.md` et se relance avec "
+            "`uv run simulateur-foot evaluation`.")

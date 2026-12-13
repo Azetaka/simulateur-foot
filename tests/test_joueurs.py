@@ -6,15 +6,15 @@ import pytest
 
 from simulateur_foot import joueurs
 from simulateur_foot.championnats import CHAMPIONNATS
-from simulateur_foot.prediction import SAISON_EN_COURS, charger_forces
-from simulateur_foot.scores import entrainer_scores
+from simulateur_foot import prevision
+from simulateur_foot.prediction import SAISON_EN_COURS
 from simulateur_foot.simulation import classement, matchs_restants
 
 
 @pytest.fixture(scope="module")
 def ligue1():
-    matchs, notes = charger_forces("F1")
-    return matchs, notes, matchs[matchs["Saison"] == SAISON_EN_COURS]
+    matchs, etat = prevision.charger("F1")
+    return matchs, etat, matchs[matchs["Saison"] == SAISON_EN_COURS]
 
 
 def fiche(club, matchs, buts, passes=0, nom="Joueur", championnat="F1"):
@@ -41,7 +41,7 @@ def test_tous_les_clubs_du_fichier_sont_reconnus(code):
     """Avec le fichier local (s'il existe), aucun club ESPN de la saison ne reste sans correspondance."""
     if not joueurs.FICHIER_JOUEURS.exists():
         pytest.skip("data/joueurs.csv absent")
-    matchs, _ = charger_forces(code)
+    matchs, _ = prevision.charger(code)
     saison = matchs[matchs["Saison"] == SAISON_EN_COURS]
     clubs = set(saison["HomeTeam"]) | set(saison["AwayTeam"])
     assert joueurs.clubs_non_reconnus(joueurs.charger(), clubs, code) == []
@@ -87,14 +87,14 @@ def test_calendrier_facile_augmente_la_projection(ligue1):
 
 
 def test_facteur_calendrier(ligue1):
-    matchs, notes, saison = ligue1
-    facteurs = joueurs.facteur_calendrier(saison, matchs_restants(saison), notes, entrainer_scores(matchs))
+    matchs, etat, saison = ligue1
+    restants = matchs_restants(saison)
+    restants["lam"], restants["mu"] = prevision.buts_attendus(etat, restants["HomeTeam"], restants["AwayTeam"])
+    facteurs = joueurs.facteur_calendrier(saison, restants)
     assert set(facteurs.index) == set(saison["HomeTeam"]) | set(saison["AwayTeam"])
     assert facteurs.between(0.6, 1.6).all()  # un calendrier change le rythme, il ne le bouleverse pas
     # Saison terminée : plus de matchs à venir, facteur neutre
-    termine = joueurs.facteur_calendrier(saison, saison.iloc[:0][["HomeTeam", "AwayTeam"]], notes,
-                                         entrainer_scores(matchs))
-    assert np.allclose(termine, 1.0)
+    assert np.allclose(joueurs.facteur_calendrier(saison, restants.iloc[:0]), 1.0)
 
 
 def test_telechargement_lit_la_reponse_espn(monkeypatch, tmp_path):
