@@ -26,6 +26,7 @@ from typing import Protocol
 import numpy as np
 import pandas as pd
 
+from . import dixon_coles
 from .championnats import CHAMPIONNATS
 from .force_clubs import K, POIDS_ECART, calculer_forces, charger_matchs, facteur_ecart, score_attendu
 from .modele import RESULTATS
@@ -126,7 +127,37 @@ class EloEvolutif(EloFige):
         return issues
 
 
-METHODES = [Frequences, EloFige, EloEvolutif]
+class DixonColes:
+    """Dixon-Coles (dixon_coles.py) : attaque et défense par club, paramètres estimés au point d'arrêt."""
+
+    nom = "Dixon-Coles"
+    incertitude = False
+
+    def __init__(self, xi=None, sigma=None):
+        """xi et sigma à None : réglés sur la saison précédente (dixon_coles.regler)."""
+        self.xi, self.sigma = xi, sigma
+
+    def ajuster(self, historique):
+        xi, sigma = (self.xi, self.sigma) if self.xi is not None else dixon_coles.regler(historique)
+        self.reglage = (xi, sigma)
+        self.parametres = dixon_coles.ajuster(historique, xi, sigma, self.incertitude)
+
+    def probabilites(self, a_jouer, nb, generateur):
+        return dixon_coles.probabilites(self.parametres, a_jouer["HomeTeam"], a_jouer["AwayTeam"])
+
+
+class DixonColesIncertain(DixonColes):
+    """Dixon-Coles dont les paramètres sont tirés, à chaque simulation, dans leur loi d'incertitude."""
+
+    nom = "Dixon-Coles + incertitude"
+    incertitude = True
+
+    def probabilites(self, a_jouer, nb, generateur):
+        return dixon_coles.probabilites_tirees(self.parametres, a_jouer["HomeTeam"], a_jouer["AwayTeam"],
+                                               nb, generateur)
+
+
+METHODES = [Frequences, EloFige, EloEvolutif, DixonColes, DixonColesIncertain]
 
 
 def couper(matchs_saison, journee):

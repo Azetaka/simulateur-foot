@@ -133,3 +133,31 @@ En Ligue 1 seule, à la 11e journée : écart de 5,6 points, 94 % des clubs dans
 - Le défaut à corriger est donc la **précision** des points prévus, pas la largeur des fourchettes. Une nouvelle méthode devra faire baisser l'écart tout en gardant ses fourchettes honnêtes.
 
 **Limites.** Les réglages Elo (K, avantage du terrain, poids de l'écart de buts) ont été choisis sur ces mêmes saisons, ce qui avantage un peu Elo dans la comparaison. Trois saisons, c'est peu : les écarts entre méthodes devront être comparés club par club, avec un intervalle de confiance, avant de conclure.
+
+## Mise à jour (Dixon-Coles)
+
+**Le modèle** (`dixon_coles.py`). Chaque club a une attaque et une défense ; les buts de chaque équipe suivent une loi de Poisson, avec un avantage du terrain et la correction de Dixon et Coles sur les scores 0-0, 1-0, 0-1 et 1-1. Estimation par maximum de vraisemblance, avec :
+
+- un poids exp(−ξ × ancienneté) par match, pour que les vieux matchs comptent moins ;
+- une pénalité ridge (écart-type σ) qui ramène attaques et défenses vers la moyenne : sans elle, un club qui n'a joué que cinq matchs aurait des paramètres extrêmes ;
+- un **effet « nouveau venu »** en attaque et en défense, appris sur les nouveaux venus des saisons passées de chaque championnat. Sans lui, les promus partaient du niveau moyen et étaient surestimés de 4 points à la 5e journée. Un décalage fixe ne convenait pas : en Ligue 2, une partie des nouveaux venus descend de Ligue 1 et ils étaient au contraire sous-estimés. Appris en Ligue 1 : −0,31 en attaque, −0,12 en défense (en log des buts) ;
+- un **réglage automatique de ξ et σ** : avant chaque prévision, on les essaie sur la saison précédente, coupée au même nombre de journées, et on garde ceux qui prédisent le mieux ses matchs restants. Un réglage fixe choisi sur 2223 (ξ = 0,004) s'est révélé trop court en début de saison : 2223 n'a qu'une saison d'historique, elle ne ressemblait pas aux saisons testées.
+
+Deux variantes passent par le test : paramètres figés au point d'arrêt, et paramètres tirés à chaque simulation dans leur loi d'incertitude (approximation de Laplace).
+
+**Résultats (six championnats, saisons 2324 à 2526).**
+
+| Méthode | Écart J5 | J11 | J20 | Dans 80 % (J5 / J11 / J20) | Dans 95 % |
+|---|---|---|---|---|---|
+| Elo évolutif (actuel) | 7,61 | 6,12 | 4,71 | 81 / 83 / 81 % | 95 / 95 / 95 % |
+| Dixon-Coles, figé | 7,89 | 6,10 | 4,61 | 65 / 73 / 76 % | 83 / 88 / 91 % |
+| Dixon-Coles + incertitude | 7,93 | 6,12 | 4,62 | 77 / 82 / 82 % | 92 / 95 / 93 % |
+
+Écart de Dixon-Coles + incertitude avec Elo évolutif, club par club, intervalle à 95 % (tirage des 18 couples championnat-saison) : +0,31 [−0,11 ; +0,78] à la 5e journée, 0,00 [−0,20 ; +0,21] à la 11e, −0,09 [−0,22 ; +0,04] à la 20e.
+
+**Ce que ça dit.**
+
+- **Dixon-Coles ne fait pas mieux qu'Elo** : aucune différence ne se distingue du hasard. Il est un peu derrière en début de saison et un peu devant à la 20e journée, ce qui va dans le sens attendu (plus de paramètres, donc plus de matchs nécessaires), sans plus.
+- Séparer attaque et défense n'apporte donc rien de mesurable sur les points finaux. L'Elo pondéré par l'écart de buts capte déjà l'essentiel.
+- Comme Elo, Dixon-Coles a besoin de son incertitude pour des fourchettes honnêtes : figé, il laisse 12 à 17 % des clubs hors de la fourchette à 95 %. L'incertitude d'estimation (Laplace) corrige presque tout, sans faire évoluer les forces pendant la saison.
+- Ce résultat reste utile pour la suite : Rue et Salvesen, c'est Dixon-Coles avec des forces qui évoluent dans le temps. S'il fait mieux, ce sera grâce à la dynamique, pas à la séparation attaque-défense.

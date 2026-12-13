@@ -13,6 +13,7 @@ dependencies = [
     "requests>=2.32",
     "streamlit>=1.67.0",
     "pillow>=13.0.0",
+    "scipy>=1.18",
 ]
 
 [project.scripts]
