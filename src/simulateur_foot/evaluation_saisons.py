@@ -26,7 +26,7 @@ from typing import Protocol
 import numpy as np
 import pandas as pd
 
-from . import dixon_coles
+from . import dixon_coles, rue_salvesen
 from .championnats import CHAMPIONNATS
 from .force_clubs import K, POIDS_ECART, calculer_forces, charger_matchs, facteur_ecart, score_attendu
 from .modele import RESULTATS
@@ -157,7 +157,19 @@ class DixonColesIncertain(DixonColes):
                                                nb, generateur)
 
 
-METHODES = [Frequences, EloFige, EloEvolutif, DixonColes, DixonColesIncertain]
+class RueSalvesen:
+    """Rue et Salvesen (rue_salvesen.py) : forces qui évoluent, tirées avec leur incertitude."""
+
+    nom = "Rue-Salvesen"
+
+    def ajuster(self, historique):
+        self.etat = rue_salvesen.ajuster(historique)
+
+    def probabilites(self, a_jouer, nb, generateur):
+        return rue_salvesen.probabilites_tirees(self.etat, a_jouer, nb, generateur)
+
+
+METHODES = [Frequences, EloFige, EloEvolutif, DixonColes, DixonColesIncertain, RueSalvesen]
 
 
 def couper(matchs_saison, journee):

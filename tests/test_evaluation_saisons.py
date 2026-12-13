@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from simulateur_foot.evaluation_saisons import (DixonColes, DixonColesIncertain, EloEvolutif, EloFige, Frequences,
+                                                RueSalvesen,
                                                 couper, evaluer_saison,
                                                 mesurer, saisons_apprentissage, saisons_evaluables,
                                                 simuler_points, synthese)
@@ -97,7 +98,8 @@ def test_mesurer_fourchettes():
     assert mesures["ecart_annonce"].iloc[0] == pytest.approx(25)
 
 
-@pytest.mark.parametrize("classe", [Frequences, EloFige, EloEvolutif, DixonColes, DixonColesIncertain])
+@pytest.mark.parametrize("classe", [Frequences, EloFige, EloEvolutif, DixonColes, DixonColesIncertain,
+                                    RueSalvesen])
 def test_evaluer_saison_toutes_methodes(classe):
     matchs = saisons_exemple()
     mesures = evaluer_saison(matchs, 2425, 3, classe(), nb=200)
