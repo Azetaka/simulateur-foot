@@ -14,6 +14,7 @@ ETAPES = {
     "reglage": ("reglage_force", "Cherche les meilleurs paramètres Elo"),
     "modele": ("modele", "Compare les modèles de prédiction (≈ 2 min)"),
     "simulation": ("simulation", "Simule la fin de la saison en cours"),
+    "evaluation": ("evaluation_saisons", "Teste le simulateur complet sur les saisons passées (≈ 1 min)"),
     "calendrier": ("calendrier_saison", "Télécharge le calendrier des matchs à venir (ESPN)"),
     "pronostics": ("pronostics", "Enregistre les pronostics des matchs à venir et affiche leur bilan"),
     "joueurs": ("joueurs", "Télécharge les meilleurs buteurs et passeurs (ESPN)"),

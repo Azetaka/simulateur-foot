@@ -84,6 +84,7 @@ L'option `-c` choisit le championnat (`F1` Ligue 1 par défaut, `E0` Premier Lea
 | `uv run simulateur-foot reglage` | Cherche les meilleurs paramètres Elo |
 | `uv run simulateur-foot modele` | Compare les modèles de prédiction (≈ 2 min) |
 | `uv run simulateur-foot simulation` | Simule la fin de la saison en cours dans le terminal |
+| `uv run simulateur-foot evaluation` | Teste le simulateur complet sur les saisons passées, tous championnats (≈ 1 min) |
 | `uv run simulateur-foot pronostics` | Enregistre les pronostics des matchs à venir et affiche leur bilan |
 | `uv run simulateur-foot calendrier` | Télécharge le calendrier des matchs à venir |
 | `uv run simulateur-foot joueurs` | Télécharge les meilleurs buteurs et passeurs |
@@ -104,6 +105,7 @@ src/simulateur_foot/
   prediction.py           modèle retenu : probabilités d'un match
   scores.py               probabilités de chaque score (Poisson, recalé sur prediction.py)
   simulation.py           simulation de la fin de saison (Monte-Carlo, scores et notes qui évoluent)
+  evaluation_saisons.py   test du simulateur complet sur les saisons passées (5e, 11e, 20e journée)
   calendrier_saison.py    calendrier des matchs à venir (ESPN)
   joueurs.py              buteurs et passeurs (ESPN) et leur projection de fin de saison
   logos.py                écussons des championnats et des clubs
