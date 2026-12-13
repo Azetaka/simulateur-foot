@@ -21,7 +21,6 @@ import requests
 
 from .collecte_resultats import DOSSIER_DATA
 from .logos import ALIAS, _simplifie
-from .scores import buts_attendus
 from .simulation import classement, matchs_restants
 
 FICHIER_JOUEURS = DOSSIER_DATA / "joueurs.csv"
@@ -93,22 +92,21 @@ def clubs_non_reconnus(joueurs, clubs, code):
     return sorted(nom for nom in noms if _club(nom, list(clubs)) is None)
 
 
-def facteur_calendrier(matchs_saison, restants, notes, modele_scores):
+def facteur_calendrier(matchs_saison, restants):
     """Pour chaque club : ses buts attendus par match sur les matchs restants, rapportés à
     ceux des matchs déjà joués. Au-dessus de 1, le calendrier qui reste est plus facile.
 
-    `matchs_saison` porte les notes d'avant-match (force_dom, force_ext) ; `notes` sont celles du jour.
+    Les deux tables portent les buts attendus de chaque match (lam pour le club qui reçoit,
+    mu pour l'autre) : ceux d'avant-match pour les matchs joués, ceux du jour pour les autres.
     """
-    joues_dom, joues_ext = buts_attendus(modele_scores, matchs_saison["force_dom"], matchs_saison["force_ext"])
-    passes = pd.concat([pd.Series(joues_dom, index=matchs_saison["HomeTeam"].to_numpy()),
-                        pd.Series(joues_ext, index=matchs_saison["AwayTeam"].to_numpy())])
+    def par_club(table):
+        return pd.concat([pd.Series(table["lam"].to_numpy(), index=table["HomeTeam"].to_numpy()),
+                          pd.Series(table["mu"].to_numpy(), index=table["AwayTeam"].to_numpy())])
+
+    passes = par_club(matchs_saison)
     if restants.empty:
         return pd.Series(1.0, index=passes.index.unique())
-    a_venir_dom, a_venir_ext = buts_attendus(modele_scores, restants["HomeTeam"].map(notes),
-                                             restants["AwayTeam"].map(notes))
-    a_venir = pd.concat([pd.Series(a_venir_dom, index=restants["HomeTeam"].to_numpy()),
-                         pd.Series(a_venir_ext, index=restants["AwayTeam"].to_numpy())])
-    return (a_venir.groupby(level=0).mean() / passes.groupby(level=0).mean()).fillna(1.0)
+    return (par_club(restants).groupby(level=0).mean() / passes.groupby(level=0).mean()).fillna(1.0)
 
 
 def rythme_corrige(total, matchs, rythme_moyen, matchs_prudence=MATCHS_PRUDENCE):

@@ -84,6 +84,6 @@ def tirer_ecarts(modele_scores, modele, notes_dom, notes_ext, generateur):
 
 
 def tirer_scores(grille, generateur, nb=1):
-    """`nb` scores tirés au sort dans une grille (MAX_BUTS + 1) × (MAX_BUTS + 1) : (buts dom, buts ext)."""
+    """`nb` scores tirés au sort dans une grille carrée de scores : (buts dom, buts ext)."""
     cases = generateur.choice(grille.size, size=nb, p=grille.ravel() / grille.sum())
-    return np.divmod(cases, MAX_BUTS + 1)
+    return np.divmod(cases, grille.shape[-1])

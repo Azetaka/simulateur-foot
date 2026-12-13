@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from simulateur_foot.force_clubs import AVANTAGE_TERRAIN, NOTE_INITIALE
+from simulateur_foot import prevision
 from simulateur_foot.interface.commun import (
     FORME,
     NOMS_ISSUES,
@@ -13,21 +13,20 @@ from simulateur_foot.interface.commun import (
     ecusson,
     explication,
     forme_recente,
-    modele_retenu,
-    modele_scores_retenu,
+    grille_scores,
     nom_saison,
     pourcent,
     rang,
 )
+from simulateur_foot.interface.onglets.forces import buts
 from simulateur_foot.logos import chemin_club
-from simulateur_foot.prediction import probabilites
-from simulateur_foot.scores import buts_attendus, grille_scores, tirer_scores
+from simulateur_foot.scores import tirer_scores
 
 
 def afficher(ctx):
     """Affiche l'onglet ; ctx porte le championnat choisi et ses données (voir app.py)."""
-    c, code, matchs, notes, rangs_actuels, version = (
-        ctx.c, ctx.code, ctx.matchs, ctx.notes, ctx.rangs_actuels, ctx.version)
+    c, code, etat, matchs, niveaux, rangs_actuels, version = (
+        ctx.c, ctx.code, ctx.etat, ctx.matchs, ctx.niveaux, ctx.rangs_actuels, ctx.version)
 
     explication("Choisissez deux clubs : le simulateur donne les chances de chaque issue si ce match "
                 "se jouait aujourd'hui. Ce sont des chances, pas une certitude : un club donné "
@@ -35,11 +34,13 @@ def afficher(ctx):
                 "le montre en tirant un score au sort.")
 
     gauche, droite = st.columns([5, 6], gap="large")
-    clubs = list(notes.index)
+    clubs = list(niveaux.index)
     col_dom, col_ext = gauche.columns(2)
     dom = col_dom.selectbox("Club qui reçoit", clubs, index=0)
     ext = col_ext.selectbox("Club qui se déplace", [x for x in clubs if x != dom], index=0)
-    proba = probabilites(modele_retenu(code, version), [notes[dom]], [notes[ext]]).iloc[0]
+    # Chances de chaque issue : somme des cases de la grille des scores (incertitude des forces comprise)
+    grille = grille_scores(code, version, dom, ext)
+    proba = pd.Series({"A": np.triu(grille, 1).sum(), "D": np.trace(grille), "H": np.tril(grille, -1).sum()})
 
     with gauche:
         def fiche(club, lieu, cote, droite=False):
@@ -47,7 +48,7 @@ def afficher(ctx):
             return (f'<div class="club{" droite" if droite else ""}"><span class="lieu">{lieu}</span>'
                     f'<span class="nom">{ecusson(chemin_club(code, club), alt=club)}'
                     f'<span class="pastille" style="background:{c[cote]}"></span>{club}</span>'
-                    f'<span class="infos">Note <b>{notes[club]:.0f}</b> · {rang(rangs_actuels[club])} du classement</span>'
+                    f'<span class="infos">Niveau <b>{buts(niveaux[club])}</b> · {rang(rangs_actuels[club])} du classement</span>'
                     f'<div class="forme" title="5 derniers matchs, du plus ancien au plus récent">{forme}</div></div>')
 
         st.html(f'<div class="affiche">{fiche(dom, "Domicile", "H")}<span class="contre">contre</span>'
@@ -61,16 +62,16 @@ def afficher(ctx):
             for r, texte in [("H", f"Victoire de {dom}"), ("D", "Match nul"), ("A", f"Victoire de {ext}")])
         st.html(f'<div class="barre">{segments}</div><div class="legende">{legende}</div>')
 
-        ecart = notes[dom] + AVANTAGE_TERRAIN - notes[ext]
+        terrain = prevision.avantage_terrain(etat)
+        ecart = niveaux[dom] + terrain - niveaux[ext]
         favori = dom if ecart > 0 else ext
-        st.caption(f"Écart de notes : {ecart:+.0f} points en faveur de {favori}, en comptant le bonus de "
-                   f"{AVANTAGE_TERRAIN} points accordé au club qui reçoit. Forme : V = victoire, "
-                   "N = nul, D = défaite, sur les 5 derniers matchs de la saison.")
+        st.caption(f"Niveau : l'écart de buts moyen contre un club moyen, sur terrain neutre. Écart attendu "
+                   f"ici : {buts(abs(ecart), signe=False)} but en faveur de {favori}, en comptant "
+                   f"l'avantage du terrain ({buts(terrain, signe=False)} but pour le club qui reçoit). "
+                   "Forme : V = victoire, N = nul, D = défaite, sur les 5 derniers matchs de la saison.")
 
-        # Grille des scores : loi de Poisson sur les notes, recalée sur les chances ci-dessus
-        grille = grille_scores(modele_scores_retenu(code, version), modele_retenu(code, version),
-                               np.array([notes[dom]]), np.array([notes[ext]]))[0]
-        mu_dom, mu_ext = buts_attendus(modele_scores_retenu(code, version), [notes[dom]], [notes[ext]])
+        # Grille des scores : lois de Poisson sur l'attaque et la défense des deux clubs
+        mu_dom, mu_ext = prevision.buts_attendus(etat, [dom], [ext])
         meilleurs = np.dstack(np.unravel_index(np.argsort(-grille.ravel())[:5], grille.shape))[0]
         chips = "".join(f'<div class="chip{" fort" if i == 0 else ""}"><b>{bd}–{be}</b>'
                         f'<span>{pourcent(grille[bd, be])}</span></div>' for i, (bd, be) in enumerate(meilleurs))
@@ -118,13 +119,13 @@ def afficher(ctx):
             st.html(f'<div class="gaufre">{cases}</div>')
 
     with droite:
-        st.subheader("Comment les notes ont évolué")
-        st.markdown(f"Chaque marche correspond à un match : la note monte après une victoire, baisse "
-                    f"après une défaite. La ligne pointillée marque {NOTE_INITIALE}, le niveau d'un club "
-                    "moyen. Survolez la courbe pour voir le match.")
+        st.subheader("Comment leur niveau a évolué")
+        st.markdown("Chaque marche correspond à un match : le niveau monte quand le club fait mieux que "
+                    "prévu, baisse quand il fait moins bien. La ligne pointillée marque 0, le niveau d'un "
+                    "club moyen. Survolez la courbe pour voir le match.")
         historique = pd.concat([
-            matchs.assign(club=matchs["HomeTeam"], note=matchs["force_dom"], adversaire=matchs["AwayTeam"]),
-            matchs.assign(club=matchs["AwayTeam"], note=matchs["force_ext"], adversaire=matchs["HomeTeam"]),
+            matchs.assign(club=matchs["HomeTeam"], note=matchs["niveau_dom"], adversaire=matchs["AwayTeam"]),
+            matchs.assign(club=matchs["AwayTeam"], note=matchs["niveau_ext"], adversaire=matchs["HomeTeam"]),
         ])
         historique = historique[historique["club"].isin([dom, ext])]
         historique["score"] = (historique["HomeTeam"] + " " + historique["FTHG"].astype(int).astype(str) + "–"
@@ -132,18 +133,18 @@ def afficher(ctx):
         survol = alt.selection_point(fields=["Date"], nearest=True, on="pointerover", empty=False)
         base = alt.Chart(historique).encode(
             x=alt.X("Date:T", title=None, axis=alt.Axis(format="%Y", tickCount="year")),
-            y=alt.Y("note:Q", title="Note Elo", scale=alt.Scale(zero=False)),
+            y=alt.Y("note:Q", title="Niveau (buts)"),
             color=alt.Color("club:N", title=None,
                             scale=alt.Scale(domain=[dom, ext], range=[c["H"], c["A"]]),
                             legend=alt.Legend(orient="top")),
         )
-        moyenne = alt.Chart(pd.DataFrame({"y": [NOTE_INITIALE]})).mark_rule(
+        moyenne = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(
             strokeDash=[4, 4], color=c["D"]).encode(y="y:Q")
         lignes = base.mark_line(strokeWidth=2, interpolate="step-after")
         points = base.mark_circle(size=80).encode(
             opacity=alt.condition(survol, alt.value(1), alt.value(0)),
             tooltip=[alt.Tooltip("Date:T", format="%d/%m/%Y"), alt.Tooltip("club:N", title="Club"),
-                     alt.Tooltip("note:Q", format=".0f", title="Note avant le match"),
+                     alt.Tooltip("note:Q", format="+.2f", title="Niveau avant le match"),
                      alt.Tooltip("score:N", title="Match")],
         ).add_params(survol)
         st.altair_chart((moyenne + lignes + points).properties(height=320), width="stretch")

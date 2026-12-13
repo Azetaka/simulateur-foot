@@ -16,9 +16,10 @@ def afficher(ctx):
     c, chances_modele, inconnus, prochains = ctx.c, ctx.chances_modele, ctx.inconnus, ctx.prochains
 
     explication("Les matchs de la prochaine journée, avec les chances de chaque issue selon le modèle : "
-                "elles viennent des seules notes Elo du jour et du bonus du club qui reçoit. Le modèle "
-                "ignore les blessures, les suspensions et la rotation de l'effectif : un favori à 60 % "
-                "perd ou fait nul 4 fois sur 10.")
+                "elles viennent de l'attaque et de la défense de chaque club, mesurées sur les résultats, "
+                "de l'avantage du terrain et de l'incertitude sur ces forces. Le modèle ignore les "
+                "blessures, les suspensions et la rotation de l'effectif : un favori à 60 % perd ou fait "
+                "nul 4 fois sur 10.")
     if prochains.empty:
         st.info("Aucun match annoncé pour l'instant : le bouton « Mettre à jour » va chercher le calendrier.")
         return

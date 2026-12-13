@@ -1,8 +1,8 @@
 # simulateur-foot
 
-Simulateur de championnats de football : Ligue 1, Premier League, Liga, Bundesliga, Serie A et Ligue 2. Il note la force de chaque club (Elo, pondéré par l'écart de buts), en tire les probabilités de chaque match (victoire à domicile, nul, victoire à l'extérieur) et de chaque score, et simule la fin de la saison en cours pour estimer les chances de titre, de places européennes (ou de montée) et de relégation.
+Simulateur de championnats de football : Ligue 1, Premier League, Liga, Bundesliga, Serie A et Ligue 2. Il estime l'attaque et la défense de chaque club, qui évoluent au fil des matchs (modèle de Rue et Salvesen), en tire les probabilités de chaque match (victoire à domicile, nul, victoire à l'extérieur) et de chaque score, et simule la fin de la saison en cours pour estimer les chances de titre, de places européennes (ou de montée) et de relégation.
 
-Le choix du modèle est expliqué dans [RAPPORT.md](RAPPORT.md), étude menée sur la Ligue 1 : une régression logistique sur les deux notes Elo fait au moins aussi bien qu'un gradient boosting à 16 variables. Le même modèle est entraîné séparément pour chaque championnat.
+Le choix du modèle est expliqué dans [RAPPORT.md](RAPPORT.md) : rejoué sur les saisons 2023-24 à 2025-26 des six championnats, Rue et Salvesen prévoit les points de fin de saison plus précisément que l'ancien modèle Elo et que Dixon-Coles, avec des marges d'erreur honnêtes. Le même modèle est réglé séparément pour chaque championnat.
 
 ## Démarrage rapide
 
@@ -52,8 +52,8 @@ En cas de souci :
 
 Un sélecteur en haut choisit le championnat (l'adresse garde le choix : `?championnat=E0`). Chaque page commence par un encadré « Comment lire cette page ». Sept onglets :
 
-- **Un match** : chances de victoire, de nul et de défaite entre deux clubs, scores les plus probables et grille des scores, tirage au sort d'un score (et du même match joué 100 fois), évolution des notes Elo et confrontations passées.
-- **Les forces du moment** : les clubs rangés par note Elo, avec la tendance sur les 5 derniers matchs, l'écart avec le classement et la difficulté du calendrier restant.
+- **Un match** : chances de victoire, de nul et de défaite entre deux clubs, scores les plus probables et grille des scores, tirage au sort d'un score (et du même match joué 100 fois), évolution du niveau des deux clubs et confrontations passées.
+- **Les forces du moment** : les clubs rangés par niveau (buts marqués moins buts encaissés face à un adversaire moyen), avec la tendance sur les 5 derniers matchs, l'écart avec le classement et la difficulté du calendrier restant.
 - **Prochaine journée** : les chances de chaque issue sur les matchs à venir, le favori le plus net et le match le plus ouvert.
 - **La fin de saison** : des milliers de saisons simulées à partir du classement actuel ; points attendus avec leur fourchette, chances de titre, de places européennes (ou de montée), de barrage et de relégation, et carte des places finales possibles. La prochaine journée annoncée est jouée en premier.
 - **Fiche club** : la note et la forme d'un club, ses chances de fin de saison, ses derniers et ses prochains matchs (avec ses chances de victoire) et ses meilleurs joueurs.
@@ -102,12 +102,13 @@ src/simulateur_foot/
   reglage_force.py        réglage des paramètres Elo
   variables.py            forme, repos, promus
   modele.py               comparaison des modèles
-  prediction.py           modèle retenu : probabilités d'un match
+  prediction.py           ancien modèle Elo : probabilités d'un match (référence de l'évaluation)
   scores.py               probabilités de chaque score (Poisson, recalé sur prediction.py)
   simulation.py           simulation de la fin de saison (Monte-Carlo, scores et notes qui évoluent)
   evaluation_saisons.py   test du simulateur complet sur les saisons passées (5e, 11e, 20e journée)
   dixon_coles.py          modèle de Dixon-Coles (attaque et défense par club), candidat en évaluation
-  rue_salvesen.py         modèle de Rue et Salvesen (forces qui évoluent, filtre bayésien), candidat en évaluation
+  rue_salvesen.py         modèle de Rue et Salvesen (forces qui évoluent, filtre bayésien), utilisé par l'appli
+  prevision.py            ce que l'appli demande au modèle : forces, probabilités, scores, simulation de fin de saison
   calendrier_saison.py    calendrier des matchs à venir (ESPN)
   joueurs.py              buteurs et passeurs (ESPN) et leur projection de fin de saison
   logos.py                écussons des championnats et des clubs

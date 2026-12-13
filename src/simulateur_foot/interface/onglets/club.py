@@ -7,33 +7,32 @@ import pandas as pd
 import streamlit as st
 
 from simulateur_foot import calendrier_saison
-from simulateur_foot.force_clubs import NOTE_INITIALE
-from simulateur_foot.prediction import probabilites
 from simulateur_foot.interface.commun import (
     FORME,
+    chances_matchs,
     chiffre_cle,
     donnees_joueurs,
     ecusson,
     explication,
     fin_de_saison,
-    modele_retenu,
     forces_du_jour,
     forme_recente,
     joueurs_projetes,
     pourcent,
     rang,
 )
+from simulateur_foot.interface.onglets.forces import buts
 from simulateur_foot.logos import chemin_club
 from simulateur_foot.simulation import matchs_restants
 
 
 def afficher(ctx):
     """Affiche l'onglet ; ctx porte le championnat choisi et ses données (voir app.py)."""
-    affiches_annoncees, c, code, matchs, notes, rangs_actuels, regles, saison, table_actuelle, version = (
-        ctx.affiches_annoncees, ctx.c, ctx.code, ctx.matchs, ctx.notes, ctx.rangs_actuels, ctx.regles,
+    affiches_annoncees, c, code, matchs, niveaux, rangs_actuels, regles, saison, table_actuelle, version = (
+        ctx.affiches_annoncees, ctx.c, ctx.code, ctx.matchs, ctx.niveaux, ctx.rangs_actuels, ctx.regles,
         ctx.saison, ctx.table_actuelle, ctx.version)
 
-    explication("Tout ce que le simulateur sait d'un club, sur une seule page : sa note et sa forme, ses "
+    explication("Tout ce que le simulateur sait d'un club, sur une seule page : son niveau et sa forme, ses "
                 "chances en fin de saison, ses derniers matchs et ses meilleurs joueurs.",
                 titre="La fiche d'un club")
     clubs_saison = list(table_actuelle.index)
@@ -44,8 +43,8 @@ def afficher(ctx):
     bilan_club = synthese_club.loc[club]
     lettres = "".join(f'<i class="{r}" title="{FORME[r]}">{r}</i>' for r in forme_recente(code, version, club))
     variation = forces_club["variation"]
-    tendance = (f'<span class="hausse">▲ {variation:+.0f}</span>' if variation > 0.5 else
-                f'<span class="baisse">▼ {variation:+.0f}</span>' if variation < -0.5 else "stable")
+    tendance = (f'<span class="hausse">▲ {buts(variation)}</span>' if variation >= 0.05 else
+                f'<span class="baisse">▼ {buts(variation)}</span>' if variation <= -0.05 else "stable")
     st.html(f"""
 <div class="fiche">
   {ecusson(chemin_club(code, club), alt=club)}
@@ -53,8 +52,9 @@ def afficher(ctx):
     <h2>{html.escape(club)}</h2>
     <div class="infos">{rang(rangs_actuels[club])} · <b>{int(bilan_club["points"])} points</b> en
       {int(bilan_club["joues"])} matchs · différence de buts {int(bilan_club["diff_buts"]):+d}<br>
-      Note <b>{forces_club["note"]:.0f}</b> ({rang(list(notes.index).index(club) + 1)} du championnat) ·
-      sur 5 matchs : {tendance}</div>
+      Niveau <b>{buts(forces_club["niveau"])}</b> ({rang(list(niveaux.index).index(club) + 1)} du championnat :
+      {buts(forces_club["buts_pour"], False)} buts marqués et {buts(forces_club["buts_contre"], False)} encaissés
+      par match contre un club moyen) · sur 5 matchs : {tendance}</div>
   </div>
   <div class="cote-droit"><span>Forme récente</span><div class="forme">{lettres}</div></div>
 </div>""")
@@ -87,8 +87,9 @@ def afficher(ctx):
         a_venir = calendrier_saison.prochains_matchs_club(calendrier_saison.charger(code, saison), club)
         if not a_venir.empty:
             st.subheader("Ses prochains matchs")
-            chances = probabilites(modele_retenu(code, version), a_venir["HomeTeam"].map(notes).to_numpy(),
-                                   a_venir["AwayTeam"].map(notes).to_numpy())
+            chances = chances_matchs(code, version, tuple(a_venir["HomeTeam"]), tuple(a_venir["AwayTeam"]),
+                                     tuple(a_venir["Date"]))
+            chances.index = a_venir.index
             lignes_a_venir = []
             for i, m in a_venir.iterrows():
                 a_domicile = m["HomeTeam"] == club
@@ -103,11 +104,12 @@ def afficher(ctx):
                     f'<b title="Victoire {pourcent(victoire)} · nul {pourcent(chances.loc[i, "D"])} · '
                     f'défaite {pourcent(defaite)}">{pourcent(victoire)}</b></div>')
             st.html(f'<div class="matchs-club">{"".join(lignes_a_venir)}</div>')
-            st.caption("À droite : ses chances de victoire selon le modèle, avec les notes du jour "
+            st.caption("À droite : ses chances de victoire selon le modèle, avec les forces du jour "
                        "(survolez pour le nul et la défaite).")
         nb_a_jouer = int(len(matchs_restants(saison).query("HomeTeam == @club or AwayTeam == @club")))
-        st.caption(f"Il lui reste {nb_a_jouer} matchs. Note moyenne de ses adversaires à venir : "
-                   f"{forces_club['calendrier']:.0f} (1500 = club moyen ; plus c'est haut, plus c'est dur).")
+        st.caption(f"Il lui reste {nb_a_jouer} matchs. Niveau moyen de ses adversaires à venir, terrain "
+                   f"compris : {buts(forces_club['calendrier'])} (0 = club moyen ; plus c'est haut, plus "
+                   "c'est dur).")
 
     with club_droite:
         st.subheader("Ses meilleurs joueurs")
@@ -136,18 +138,18 @@ def afficher(ctx):
             st.caption("Seuls les joueurs classés parmi les 50 meilleurs buteurs ou passeurs du championnat "
                        "apparaissent (données ESPN).")
 
-    st.subheader("Sa note depuis 2021")
+    st.subheader("Son niveau depuis 2021")
     parcours = pd.concat([
-        matchs[matchs["HomeTeam"] == club].assign(note=lambda d: d["force_dom"], adversaire=lambda d: d["AwayTeam"]),
-        matchs[matchs["AwayTeam"] == club].assign(note=lambda d: d["force_ext"], adversaire=lambda d: d["HomeTeam"]),
+        matchs[matchs["HomeTeam"] == club].assign(note=lambda d: d["niveau_dom"], adversaire=lambda d: d["AwayTeam"]),
+        matchs[matchs["AwayTeam"] == club].assign(note=lambda d: d["niveau_ext"], adversaire=lambda d: d["HomeTeam"]),
     ]).sort_values("Date")
     parcours["score"] = (parcours["HomeTeam"] + " " + parcours["FTHG"].astype(int).astype(str) + "–"
                          + parcours["FTAG"].astype(int).astype(str) + " " + parcours["AwayTeam"])
     courbe = alt.Chart(parcours).mark_line(interpolate="step-after", color=c["accent"], strokeWidth=2).encode(
         x=alt.X("Date:T", title=None, axis=alt.Axis(format="%Y", tickCount="year")),
-        y=alt.Y("note:Q", title="Note Elo", scale=alt.Scale(zero=False)),
+        y=alt.Y("note:Q", title="Niveau (buts)"),
         tooltip=[alt.Tooltip("Date:T", format="%d/%m/%Y"), alt.Tooltip("score:N", title="Match"),
-                 alt.Tooltip("note:Q", format=".0f", title="Note avant le match")])
-    repere = alt.Chart(pd.DataFrame({"y": [NOTE_INITIALE]})).mark_rule(
+                 alt.Tooltip("note:Q", format="+.2f", title="Niveau avant le match")])
+    repere = alt.Chart(pd.DataFrame({"y": [0]})).mark_rule(
         strokeDash=[4, 4], color=c["D"]).encode(y="y:Q")
     st.altair_chart((repere + courbe).properties(height=260), width="stretch")

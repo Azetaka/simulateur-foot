@@ -15,12 +15,8 @@ import pandas as pd
 from .championnats import CHAMPIONNATS
 from .collecte_resultats import DOSSIER_DATA, FICHIER, charger_prochains_matchs
 from .modele import RESULTATS
-from .prediction import (
-    SAISON_EN_COURS,
-    charger_forces,
-    entrainer,
-    probabilites,
-)
+from .prediction import SAISON_EN_COURS
+from . import prevision
 
 FICHIER_PRONOSTICS = DOSSIER_DATA / "pronostics.csv"
 CLES = ["Championnat", "Saison", "HomeTeam", "AwayTeam"]
@@ -34,19 +30,18 @@ def charger():
 
 
 def pronostics_du_jour(code, aujourd_hui=None):
-    """Chances du modèle, avec les notes du jour, pour les matchs annoncés d'un championnat."""
-    matchs, notes = charger_forces(code)
+    """Chances du modèle, avec les forces du jour, pour les matchs annoncés d'un championnat."""
+    matchs, etat = prevision.charger(code)
     prochains = charger_prochains_matchs(code, matchs[matchs["Saison"] == SAISON_EN_COURS])
-    prochains = prochains[prochains["HomeTeam"].isin(notes.keys()) & prochains["AwayTeam"].isin(notes.keys())]
+    prochains = prochains[prochains["HomeTeam"].isin(etat.clubs) & prochains["AwayTeam"].isin(etat.clubs)]
     prochains = prochains.reset_index(drop=True)
     if prochains.empty:
         return pd.DataFrame(columns=COLONNES)
-    modele = probabilites(entrainer(matchs), prochains["HomeTeam"].map(notes).to_numpy(),
-                          prochains["AwayTeam"].map(notes).to_numpy())
+    modele = prevision.probabilites(etat, prochains["HomeTeam"], prochains["AwayTeam"], prochains["Date"])
     lignes = prochains[["Championnat", "HomeTeam", "AwayTeam", "Date"]].copy()
     lignes["Saison"] = SAISON_EN_COURS
     lignes["enregistre_le"] = pd.Timestamp(aujourd_hui or pd.Timestamp.now()).normalize()
-    lignes[RESULTATS] = modele.round(4).to_numpy()
+    lignes[RESULTATS] = modele[RESULTATS].round(4).to_numpy()
     return lignes[COLONNES]
 
 

@@ -4,7 +4,6 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from simulateur_foot.force_clubs import NOTE_PROMU
 from simulateur_foot.interface.commun import (
     chiffre_cle,
     decimal,
@@ -25,10 +24,10 @@ def afficher(ctx):
     explication("Le simulateur part du classement actuel et tire au sort le score de tous les matchs qui "
                 "restent, selon les chances de chaque affiche. Il recommence des milliers de fois. Si un club "
                 "finit champion dans 6 500 saisons simulées sur 10 000, ses chances de titre sont "
-                "de 65 %. Après chaque match tiré au sort, les notes des clubs sont mises à "
-                "jour comme après un vrai match : un club qui enchaîne les victoires devient favori "
-                "des journées suivantes, comme dans la réalité. La prochaine journée annoncée est jouée "
-                "en premier.")
+                "de 65 %. Dans chaque saison simulée, la force de chaque club est "
+                "tirée au sort selon l'incertitude du modèle, puis elle évolue au fil des semaines : un "
+                "club peut monter en puissance ou s'effondrer, comme dans la réalité. La prochaine "
+                "journée annoncée est jouée en premier.")
 
     r1, r2, k1, k2, k3 = st.columns([1.5, .8, 1, 1, 1], vertical_alignment="bottom")
     nb = r1.select_slider("Nombre de saisons simulées", [1_000, 5_000, 10_000, 50_000], value=10_000,
@@ -36,9 +35,10 @@ def afficher(ctx):
     graine = r2.number_input("Graine du hasard", min_value=0, value=0, step=1,
                              help="Même graine = mêmes tirages : pratique pour comparer deux réglages.")
     evolutives = r1.toggle(
-        "Les notes évoluent pendant la saison simulée", value=True,
-        help="Désactivé, chaque club garde sa note du jour jusqu'à la fin : les séries ne se "
-             "prolongent pas et la simulation est trop sûre d'elle. Pratique pour comparer.")
+        "Tenir compte de l'incertitude sur les forces", value=True,
+        help="Désactivé, chaque club garde sa force moyenne du jour jusqu'à la fin, comme si on la "
+             "connaissait parfaitement et qu'elle ne bougeait plus : la simulation est alors trop sûre "
+             "d'elle. Pratique pour comparer.")
     synthese, rangs, ordre_clubs, nb_restants = fin_de_saison(code, version, nb, graine, evolutives,
                                                               affiches_annoncees if evolutives else ())
     nb_clubs = len(ordre_clubs)
@@ -99,7 +99,7 @@ def afficher(ctx):
             f"Plus belle surprise : {mieux}, {decimal(synthese.loc[mieux, 'ecart'], 1, signe=True)} points "
             f"par rapport au prévu. Plus grosse déception : {moins}, "
             f"{decimal(synthese.loc[moins, 'ecart'], 1, signe=True)}. Le prévu additionne, match après match, "
-            "les points qu'on pouvait attendre la veille avec les notes Elo du moment "
+            "les points qu'on pouvait attendre la veille avec les forces du moment "
             "(3 × chances de victoire + 1 × chances de nul).")
 
     with graphe_places:
@@ -149,8 +149,8 @@ def afficher(ctx):
             "diff_buts": st.column_config.NumberColumn("Diff.", format="%+d", help="Différence de buts"),
             "points_finaux": st.column_config.NumberColumn("Pts attendus", format="%.0f",
                                                            help="Points moyens en fin de saison"),
-            "calendrier": st.column_config.NumberColumn("Calendrier", format="%.0f",
-                                                        help="Note moyenne des adversaires restants, terrain "
+            "calendrier": st.column_config.NumberColumn("Calendrier", format="%+.2f",
+                                                        help="Niveau moyen (en buts) des adversaires restants, terrain "
                                                              "compris : plus c'est haut, plus la fin de saison "
                                                              "est dure"),
             "titre": progression("Champion", "1ʳᵉ place"),
@@ -164,19 +164,22 @@ def afficher(ctx):
 
     with st.expander("Hypothèses et limites de la simulation"):
         st.markdown(
-            "- Les notes **évoluent** dans chaque saison simulée, avec la même règle Elo que pour les "
-            "vrais matchs, écart de buts compris. Seule la prochaine journée annoncée est connue : "
-            "elle est jouée en premier, puis l'ordre des autres affiches est tiré au hasard, en journées "
-            "où chaque club joue au plus une fois. Avec les notes figées (interrupteur en haut), la "
-            "simulation est plus sûre d'elle.\n"
-            "- Le simulateur tire l'**issue** de chaque match (victoire, nul, défaite) selon la régression "
-            "logistique, puis son **écart de buts** selon le modèle de score (loi de Poisson). "
+            "- Chaque club a une attaque et une défense, revues après chaque vrai match (modèle de Rue "
+            "et Salvesen). Dans chaque saison simulée, elles sont **tirées au sort** selon leur "
+            "incertitude, puis **évoluent au hasard** au fil des semaines : plus un match est lointain, "
+            "plus la force des clubs a pu changer d'ici là. Les dates viennent du calendrier quand il "
+            "est connu ; sinon, la prochaine journée annoncée est jouée en premier, puis les autres "
+            "affiches sont réparties en journées hebdomadaires tirées au hasard. Sans l'incertitude "
+            "(interrupteur en haut), la simulation est plus sûre d'elle.\n"
+            "- Le simulateur tire l'**issue** de chaque match (victoire, nul, défaite) selon les buts "
+            "attendus des deux clubs (lois de Poisson), puis son **écart de buts**. "
             "À égalité de points, les clubs sont départagés par leur différence de buts simulée, "
             f"puis au hasard. En {regles.nom}, le vrai règlement départage d'abord par "
             f"{regles.departage}.\n"
-            f"- Un club qui n'était pas dans le championnat la saison précédente démarre à "
-            f"{NOTE_PROMU} points, qu'il monte de {regles.division_inferieure} ou descende de "
-            "l'étage au-dessus : les notes de deux divisions ne se comparent pas encore.\n"
+            "- Un club qui n'était pas dans le championnat la saison précédente démarre d'un niveau "
+            "appris sur les nouveaux venus des saisons passées de ce championnat, avec une grande "
+            f"incertitude, qu'il monte de {regles.division_inferieure} ou descende de l'étage au-dessus : "
+            "les forces de deux divisions ne se comparent pas encore.\n"
             f"- Les zones ({regles.haut[0].lower()}, barrage, relégation) suivent les règles 2026-27, "
             "simplifiées : le nombre de places européennes peut varier selon l'indice UEFA.\n"
             "- Blessures, transferts et changements d'entraîneur ne sont pas pris en compte.")

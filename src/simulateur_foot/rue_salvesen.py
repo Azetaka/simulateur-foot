@@ -66,6 +66,11 @@ class Etat:
     avantage: float
     rho: float
     tau2: float
+    avant_match: pd.DataFrame | None = None  # forces moyennes de chaque club avant chaque match vu
+    reglages: dict | None = None
+
+    def date(self, jour):
+        return self.origine + pd.Timedelta(days=float(jour))
 
 
 def filtrer(matchs, tau2=TAU2, p0=P0, statiques=None, depart=None):
@@ -98,6 +103,7 @@ def filtrer(matchs, tau2=TAU2, p0=P0, statiques=None, depart=None):
     x, y = matchs["FTHG"].to_numpy(dtype=float), matchs["FTAG"].to_numpy(dtype=float)
     saisons = matchs["Saison"].to_numpy()
     lam_pred, mu_pred = np.empty(len(matchs)), np.empty(len(matchs))
+    avant = np.empty((len(matchs), 4))  # attaque et défense du club qui reçoit, puis de l'autre
 
     for k in range(len(matchs)):
         d, e, t, s = dom[k], ext[k], jours[k], saisons[k]
@@ -113,6 +119,7 @@ def filtrer(matchs, tau2=TAU2, p0=P0, statiques=None, depart=None):
             dernier[i] = t
 
         m = np.concatenate([moyenne[d], moyenne[e]])
+        avant[k] = m
         precision_prior = np.zeros((4, 4))
         precision_prior[:2, :2] = np.linalg.inv(covariance[d])
         precision_prior[2:, 2:] = np.linalg.inv(covariance[e])
@@ -131,7 +138,9 @@ def filtrer(matchs, tau2=TAU2, p0=P0, statiques=None, depart=None):
         moyenne[d], moyenne[e] = z[:2], z[2:]
         covariance[d], covariance[e] = posterieure[:2, :2], posterieure[2:, 2:]
 
-    etat = Etat(clubs, moyenne, covariance, matchs["Date"].min(), dernier.copy(), c, h, rho, tau2)
+    avant_match = pd.DataFrame(avant, index=matchs.index, columns=["att_dom", "def_dom", "att_ext", "def_ext"])
+    avant_match["lam"], avant_match["mu"] = lam_pred, mu_pred
+    etat = Etat(clubs, moyenne, covariance, matchs["Date"].min(), dernier.copy(), c, h, rho, tau2, avant_match)
     return etat, lam_pred, mu_pred
 
 
