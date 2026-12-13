@@ -52,13 +52,10 @@ En cas de souci :
 
 Un sélecteur en haut choisit le championnat (l'adresse garde le choix : `?championnat=E0`). Chaque page commence par un encadré « Comment lire cette page ». Sept onglets :
 
-- **Un match** : chances de victoire, de nul et de défaite entre deux clubs, scores les plus probables et grille des scores, tirage au sort d'un score (et du même match joué 100 fois), évolution du niveau des deux clubs et confrontations passées.
-- **Les forces du moment** : les clubs rangés par niveau (buts marqués moins buts encaissés face à un adversaire moyen), avec la tendance sur les 5 derniers matchs, l'écart avec le classement et la difficulté du calendrier restant.
-- **Prochaine journée** : les chances de chaque issue sur les matchs à venir, le favori le plus net et le match le plus ouvert.
-- **La fin de saison** : des milliers de saisons simulées à partir du classement actuel ; points attendus avec leur fourchette, chances de titre, de places européennes (ou de montée), de barrage et de relégation, et carte des places finales possibles. La prochaine journée annoncée est jouée en premier.
-- **Fiche club** : la note et la forme d'un club, ses chances de fin de saison, ses derniers et ses prochains matchs (avec ses chances de victoire) et ses meilleurs joueurs.
-- **Les meilleurs joueurs** : buteurs et passeurs avec leur total prévu en fin de saison. Le rythme de chaque joueur est ramené vers la moyenne (un départ canon se prolonge rarement) et ajusté à la difficulté des matchs restants de son club.
-- **Le modèle est-il fiable ?** : part de pronostics justes sur une saison que le modèle n'a pas vue, calibration des probabilités et plus grosses surprises. En tête, le suivi en direct : le bilan des pronostics enregistrés avant chaque match de la saison en cours.
+- **La saison** : en une phrase, où en est la course au titre et au maintien ; puis le classement avec la forme récente et les chances de titre, de haut de tableau (Ligue des champions ou montée) et de descente, calculées sur 10 000 fins de saison simulées. Un bouton passe aux forces du moment (niveau de chaque club en buts face à un club moyen, et sa tendance sur 5 matchs). En dessous, la course au meilleur buteur, avec la liste des 50 buteurs et passeurs et leur total prévu en fin de saison.
+- **Prochaine journée** : les chances de chaque issue pour les matchs annoncés ; pour le match choisi, les deux clubs (rang, niveau, forme), les scores les plus probables et un bouton pour jouer le match au hasard.
+- **Mon club** : tout sur un club : rang et forme, chances de fin de saison avec l'enjeu principal mis en avant, sa fourchette de classement, ses prochains matchs (avec ses chances de victoire), ses derniers résultats, ses meilleurs buteurs et l'évolution de son niveau depuis 2021.
+- **Comment ça marche** : la méthode en trois étapes, la fiabilité mesurée sur une saison que le modèle n'a pas vue, le bilan des pronostics enregistrés avant chaque match de la saison en cours, et les limites du simulateur. Pour les curieux : calibration des probabilités et plus grosses surprises.
 
 ## Données à jour
 
@@ -115,7 +112,7 @@ src/simulateur_foot/
   pronostics.py           suivi des pronostics enregistrés avant les matchs
   app.py                  interface Streamlit : en-tête et choix du championnat
   interface/commun.py     styles, petits composants et calculs mis en cache
-  interface/onglets/      un module par onglet (match, forces, journee, fin_saison, club, joueurs, fiabilite)
+  interface/onglets/      un module par onglet (saison, journee, club, methode)
 notebooks/                contrôles et explorations
 tests/                    tests (uv run pytest)
 ```
