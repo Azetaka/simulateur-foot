@@ -98,3 +98,38 @@ Aucun écart ne se distingue du bruit et la part de bons pronostics ne bouge pas
 **Suivi en direct.** La saison test est une saison passée. `uv run simulateur-foot pronostics` enregistre chaque semaine, dans `data/pronostics.csv`, les chances annoncées pour les matchs à venir, avant qu'ils soient joués ; une annonce n'est jamais réécrite. L'onglet « Le modèle est-il fiable ? » en affiche le bilan au fil de la saison.
 
 **Projection des joueurs.** Prolonger le rythme d'un joueur tel quel surestime les départs canon (9 buts en 10 matchs donnaient 31 buts en fin de saison). Le rythme est maintenant ramené vers la moyenne des joueurs du classement, comme si le joueur avait disputé 10 matchs de plus au rythme moyen (`joueurs.MATCHS_PRUDENCE`), puis ajusté à la difficulté des matchs restants de son club (buts attendus du modèle de score). Le même joueur est projeté à 24 buts. La valeur 10 est un choix raisonnable, pas un réglage mesuré : il faudrait un historique de statistiques de joueurs pour le valider.
+
+## Mise à jour (test du simulateur complet sur les saisons passées)
+
+**Le test.** `uv run simulateur-foot evaluation` (module `evaluation_saisons.py`) se place à la 5e, à la 11e et à la 20e journée des saisons 2324, 2425 et 2526, dans les six championnats. Il ne garde que les matchs joués jusque-là, simule 2 000 fins de saison sur la vraie suite du calendrier, puis compare aux points finaux réels. Les modèles sont réappris à chaque fois sur les seules saisons antérieures : aucun résultat futur n'entre dans la prévision (un test le vérifie). Toutes les méthodes passent par la même interface : l'historique jusqu'au point d'arrêt en entrée, les chances A, D, H des matchs suivants en sortie, éventuellement une série par simulation pour représenter l'incertitude. La simulation et les mesures sont communes.
+
+Quatre mesures, en moyenne sur les clubs :
+
+- **écart** : entre les points prévus (moyenne des simulations) et les points finaux ;
+- **annoncé** : l'écart que le modèle croit faire, d'après la dispersion de ses propres simulations ;
+- **dans 80 %** et **dans 95 %** : part des clubs dont les points finaux tombent dans la fourchette « 8 fois sur 10 » (quantiles 10 % à 90 %), puis 95 %. Un modèle honnête y met 80 % et 95 % des clubs.
+
+**Point de départ (six championnats, 344 clubs-saisons par journée).**
+
+| Méthode | Journée | Écart | Annoncé | Dans 80 % | Dans 95 % |
+|---|---|---|---|---|---|
+| Sans les clubs (fréquences A, D, H) | 5 | 11,4 | 5,8 | 51 % | 71 % |
+| Elo, notes figées | 5 | 7,6 | 5,4 | 67 % | 83 % |
+| **Elo évolutif (simulateur actuel)** | 5 | **7,6** | 7,6 | 81 % | 95 % |
+| Sans les clubs | 11 | 9,4 | 5,2 | 58 % | 74 % |
+| Elo, notes figées | 11 | 6,1 | 4,8 | 72 % | 88 % |
+| **Elo évolutif (simulateur actuel)** | 11 | **6,1** | 6,4 | 83 % | 95 % |
+| Sans les clubs | 20 | 6,5 | 4,2 | 64 % | 82 % |
+| Elo, notes figées | 20 | 4,7 | 3,9 | 72 % | 90 % |
+| **Elo évolutif (simulateur actuel)** | 20 | **4,7** | 4,6 | 81 % | 95 % |
+
+En Ligue 1 seule, à la 11e journée : écart de 5,6 points, 94 % des clubs dans la fourchette à 95 %.
+
+**Ce que ça dit.**
+
+- L'écart de 6,1 points à la 11e journée est confirmé.
+- Le simulateur de l'application **n'est pas trop sûr de lui** : ses fourchettes contiennent 81 à 83 % des clubs (80 % attendus) et 95 % (95 % attendus). Ce sont les **notes figées** qui le seraient : à la 11e journée, 12 % des clubs sortent de leur fourchette à 95 %, et 17 % à la 5e journée. Faire évoluer les notes pendant la simulation suffit à corriger les fourchettes, sans changer les points prévus.
+- L'écart annoncé par les notes figées (4,8 points à la 11e journée) mesure à peu près la part due au seul hasard des matchs restants, si l'on connaissait exactement la force de chaque club. Le reste, environ 1,3 point, vient de l'incertitude sur ces forces : c'est ce qu'une meilleure méthode peut espérer réduire, pas davantage.
+- Le défaut à corriger est donc la **précision** des points prévus, pas la largeur des fourchettes. Une nouvelle méthode devra faire baisser l'écart tout en gardant ses fourchettes honnêtes.
+
+**Limites.** Les réglages Elo (K, avantage du terrain, poids de l'écart de buts) ont été choisis sur ces mêmes saisons, ce qui avantage un peu Elo dans la comparaison. Trois saisons, c'est peu : les écarts entre méthodes devront être comparés club par club, avec un intervalle de confiance, avant de conclure.
