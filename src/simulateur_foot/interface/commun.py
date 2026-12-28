@@ -421,18 +421,11 @@ def joueurs_projetes(code, version, version_joueurs):
 
 
 def donnees_joueurs():
-    """Date du fichier des joueurs, après l'avoir mis à jour s'il a plus de 12 h (None si absent).
+    """Date du fichier des joueurs (None si absent).
 
-    Comme pour les résultats, la mise à jour automatique n'a lieu qu'une fois par session ;
-    les tests la désactivent en fixant st.session_state.maj_joueurs à False.
+    L'interface ne télécharge rien : le fichier est tenu à jour par la tâche GitHub
+    (voir .github/workflows), et récupéré en local avec git pull.
     """
-    if st.session_state.get("maj_joueurs", True):
-        st.session_state.maj_joueurs = False
-        if stats_joueurs.heures_depuis_telechargement() > SEUIL_HEURES:
-            try:
-                stats_joueurs.telecharger()
-            except Exception:  # pas de réseau, ESPN indisponible : on garde le fichier local s'il existe
-                pass
     return stats_joueurs.FICHIER_JOUEURS.stat().st_mtime if stats_joueurs.FICHIER_JOUEURS.exists() else None
 
 

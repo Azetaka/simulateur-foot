@@ -12,12 +12,9 @@ import streamlit as st
 
 from simulateur_foot import collecte_resultats
 from simulateur_foot.championnats import CHAMPIONNATS, PAR_DEFAUT
-from simulateur_foot.collecte_resultats import heures_depuis_mise_a_jour
 from simulateur_foot.interface.commun import (
     CSS,
-    SEUIL_HEURES,
     THEMES,
-    actualiser,
     donnees,
     ecusson,
     nom_saison,
@@ -41,13 +38,6 @@ for cle, valeur in c.items():
         css = css.replace(f"__{cle}__", valeur)
 st.html(css)
 
-# Une fois par session : si les résultats ont plus de 12 h, on va chercher les nouveaux
-if "verification" not in st.session_state:
-    st.session_state.verification = None
-    if heures_depuis_mise_a_jour() > SEUIL_HEURES:
-        with st.spinner("Recherche des derniers résultats…"):
-            st.session_state.verification = actualiser()
-
 codes = list(CHAMPIONNATS)
 # L'adresse n'est lue qu'au premier passage. Ensuite, le choix vit dans st.session_state.
 # Un `default` relu à chaque passage changerait l'identité du widget et ferait perdre un clic sur deux.
@@ -56,7 +46,7 @@ if "championnat" not in st.session_state:
     st.session_state.championnat = code_url if code_url in codes else PAR_DEFAUT
 elif st.session_state.championnat is None:  # un clic sur le championnat déjà choisi le désélectionne
     st.session_state.championnat = st.session_state.get("dernier_championnat", PAR_DEFAUT)
-barre_championnat, barre_donnees, barre_bouton = st.columns([5, 4, 1.1], vertical_alignment="center")
+barre_championnat, barre_donnees = st.columns([5, 5], vertical_alignment="center")
 code = barre_championnat.segmented_control(
     "Championnat", codes, key="championnat",
     format_func=lambda x: CHAMPIONNATS[x].nom, label_visibility="collapsed") or PAR_DEFAUT
@@ -78,20 +68,8 @@ st.html(f"""
 </div>{ecusson(chemin_championnat(code), "ecusson-ligue", regles.nom)}</div>
 """)
 
-heures = heures_depuis_mise_a_jour()
-age = "il y a moins d'une heure" if heures < 1 else (
-    f"il y a {heures:.0f} h" if heures < 48 else f"il y a {heures / 24:.0f} jours")
-barre_donnees.caption(f"Résultats téléchargés depuis football-data.co.uk {age}. La source est mise à "
-                      f"jour en général le lundi ; l'outil va chercher les nouveaux résultats tout seul "
-                      f"au lancement quand ses données ont plus de {SEUIL_HEURES} h.")
-if barre_bouton.button("Mettre à jour", width="stretch"):
-    with st.spinner("Téléchargement de la saison en cours…"):
-        st.session_state.verification = actualiser()
-    st.rerun()
-if st.session_state.verification:
-    statut, message = st.session_state.verification
-    (st.success if statut == "ok" else st.warning)(message)
-    st.session_state.verification = None
+barre_donnees.caption("Résultats football-data.co.uk, mis à jour automatiquement deux fois par semaine "
+                      "sur GitHub. Pour les récupérer en local : git pull.")
 
 fichier_prochains = collecte_resultats.FICHIER_PROCHAINS  # lu sur le module : les tests le remplacent
 version_prochains = fichier_prochains.stat().st_mtime if fichier_prochains.exists() else 0

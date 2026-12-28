@@ -52,7 +52,7 @@ def afficher(ctx):
     c, prochains, chances_modele = ctx.c, ctx.prochains, ctx.chances_modele
     if prochains.empty:
         st.html('<div class="accroche"><h2>Prochaine journée</h2><p>Aucun match annoncé pour l\'instant : le '
-                'bouton « Mettre à jour » va chercher le calendrier.</p></div>')
+                'calendrier arrivera avec la prochaine mise à jour des données.</p></div>')
         pied()
         return
 
