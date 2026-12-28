@@ -1637,6 +1637,24 @@ D1,2026-12-05,Union Berlin,Hamburg,1,2,A,22,14,4,6,2627
 D1,2026-12-05,Ein Frankfurt,Werder Bremen,2,1,H,27,12,4,4,2627
 D1,2026-12-06,Schalke 04,Dortmund,0,1,A,15,15,3,2,2627
 D1,2026-12-06,Elversberg,Stuttgart,5,2,H,24,21,11,4,2627
+D1,2026-12-11,Hamburg,Schalke 04,1,3,A,15,8,7,3,2627
+D1,2026-12-12,Dortmund,Augsburg,4,2,H,11,18,7,6,2627
+D1,2026-12-12,FC Koln,RB Leipzig,4,1,H,16,30,9,8,2627
+D1,2026-12-12,Paderborn,Elversberg,1,4,A,15,19,4,9,2627
+D1,2026-12-12,Stuttgart,Union Berlin,2,1,H,27,7,9,1,2627
+D1,2026-12-12,M'gladbach,Ein Frankfurt,2,2,D,18,23,4,7,2627
+D1,2026-12-13,Mainz,Freiburg,1,4,A,11,14,6,9,2627
+D1,2026-12-13,Hoffenheim,Bayern Munich,3,1,H,19,8,9,2,2627
+D1,2026-12-13,Werder Bremen,Leverkusen,0,3,A,10,18,3,5,2627
+D1,2026-12-18,Bayern Munich,Werder Bremen,2,0,H,19,7,9,4,2627
+D1,2026-12-19,Augsburg,Paderborn,3,2,H,17,9,6,7,2627
+D1,2026-12-19,Elversberg,Hamburg,1,1,D,19,5,7,3,2627
+D1,2026-12-19,Leverkusen,Ein Frankfurt,4,1,H,15,16,7,3,2627
+D1,2026-12-19,Mainz,FC Koln,2,2,D,19,10,6,4,2627
+D1,2026-12-19,RB Leipzig,Dortmund,2,0,H,25,7,8,0,2627
+D1,2026-12-20,Freiburg,Stuttgart,2,1,H,20,14,8,5,2627
+D1,2026-12-20,Union Berlin,Hoffenheim,1,5,A,13,19,4,11,2627
+D1,2026-12-20,Schalke 04,M'gladbach,2,1,H,12,22,4,6,2627
 E0,2021-08-13,Brentford,Arsenal,2,0,H,8,22,3,4,2122
 E0,2021-08-14,Man United,Leeds,5,1,H,16,10,8,3,2122
 E0,2021-08-14,Burnley,Brighton,1,2,A,14,14,3,8,2122
@@ -3677,6 +3695,26 @@ E0,2026-12-05,Brentford,Man City,1,1,D,14,17,4,7,2627
 E0,2026-12-06,Everton,Fulham,2,2,D,20,15,6,6,2627
 E0,2026-12-06,Newcastle,Sunderland,0,1,A,20,5,4,3,2627
 E0,2026-12-06,Tottenham,Arsenal,1,1,D,13,10,4,4,2627
+E0,2026-12-12,Fulham,Brentford,0,2,A,22,13,7,4,2627
+E0,2026-12-12,Ipswich,Newcastle,0,3,A,13,12,2,3,2627
+E0,2026-12-12,Liverpool,Leeds,0,0,D,18,12,7,1,2627
+E0,2026-12-12,Man City,Chelsea,3,3,D,15,7,6,3,2627
+E0,2026-12-13,Arsenal,Bournemouth,4,1,H,13,18,8,3,2627
+E0,2026-12-13,Brighton,Everton,2,1,H,18,13,6,3,2627
+E0,2026-12-13,Sunderland,Nott'm Forest,2,2,D,13,13,3,5,2627
+E0,2026-12-13,Coventry,Aston Villa,0,6,A,14,17,0,8,2627
+E0,2026-12-13,Crystal Palace,Man United,2,1,H,9,25,4,8,2627
+E0,2026-12-14,Hull,Tottenham,2,0,H,11,21,5,6,2627
+E0,2026-12-19,Brentford,Newcastle,1,4,A,16,19,3,10,2627
+E0,2026-12-19,Bournemouth,Coventry,1,1,D,22,7,8,3,2627
+E0,2026-12-19,Leeds,Fulham,3,0,H,15,5,7,2,2627
+E0,2026-12-19,Man City,Hull,2,1,H,25,6,5,4,2627
+E0,2026-12-19,Liverpool,Tottenham,2,1,H,21,18,7,7,2627
+E0,2026-12-20,Brighton,Ipswich,4,0,H,26,6,9,4,2627
+E0,2026-12-20,Nott'm Forest,Everton,2,1,H,18,8,5,3,2627
+E0,2026-12-20,Sunderland,Crystal Palace,2,2,D,16,7,5,4,2627
+E0,2026-12-20,Arsenal,Man United,3,2,H,11,16,6,6,2627
+E0,2026-12-21,Chelsea,Aston Villa,0,2,A,19,8,5,3,2627
 F1,2021-08-06,Monaco,Nantes,1,1,D,15,5,3,1,2122
 F1,2021-08-07,Lyon,Brest,1,1,D,17,13,4,8,2122
 F1,2021-08-07,Troyes,Paris SG,1,2,A,15,12,7,3,2122
@@ -5472,6 +5510,15 @@ F1,2026-12-05,Strasbourg,Lorient,0,2,A,20,10,5,5,2627
 F1,2026-12-06,Troyes,Lyon,1,2,A,16,9,5,4,2627
 F1,2026-12-06,Rennes,Brest,4,3,H,18,11,8,3,2627
 F1,2026-12-06,Marseille,Nice,1,0,H,19,12,5,4,2627
+F1,2026-12-11,Auxerre,Toulouse,1,1,D,10,16,3,6,2627
+F1,2026-12-12,Paris SG,Paris FC,2,0,H,19,12,5,3,2627
+F1,2026-12-12,Angers,Strasbourg,1,0,H,2,15,2,5,2627
+F1,2026-12-12,Brest,Troyes,0,1,A,13,11,7,2,2627
+F1,2026-12-12,Le Havre,Le Mans,2,0,H,10,14,5,3,2627
+F1,2026-12-12,Nice,Lens,1,2,A,16,14,3,5,2627
+F1,2026-12-13,Lorient,Lille,2,0,H,34,7,10,2,2627
+F1,2026-12-13,Rennes,Monaco,4,2,H,30,8,11,5,2627
+F1,2026-12-13,Lyon,Marseille,1,2,A,26,6,7,3,2627
 F2,2021-07-24,Bastia,Nimes,1,1,D,10,9,4,6,2122
 F2,2021-07-24,Amiens,Auxerre,1,2,A,10,12,4,5,2122
 F2,2021-07-24,Caen,Rodez,4,0,H,13,15,5,7,2122
@@ -7348,6 +7395,15 @@ F2,2026-12-04,Montpellier,Nantes,1,1,D,17,8,8,3,2627
 F2,2026-12-05,Dunkerque,Red Star,3,2,H,11,10,4,4,2627
 F2,2026-12-05,St Etienne,Nancy,0,0,D,8,11,2,3,2627
 F2,2026-12-07,Rodez,Reims,0,1,A,11,19,4,7,2627
+F2,2026-12-11,Boulogne,Rodez,3,2,H,17,20,9,5,2627
+F2,2026-12-11,Guingamp,Dijon,0,1,A,8,7,3,3,2627
+F2,2026-12-11,Laval,Dunkerque,2,4,A,14,16,7,9,2627
+F2,2026-12-11,Nancy,Clermont,1,1,D,18,4,6,2,2627
+F2,2026-12-11,Nantes,Annecy,2,2,D,11,6,7,1,2627
+F2,2026-12-12,Pau FC,St Etienne,3,3,D,11,15,4,11,2627
+F2,2026-12-12,Red Star,Grenoble,1,0,H,28,8,7,1,2627
+F2,2026-12-12,Metz,Reims,1,2,A,11,12,4,4,2627
+F2,2026-12-14,Sochaux,Montpellier,0,0,D,11,8,4,5,2627
 I1,2021-08-21,Inter,Genoa,4,0,H,17,11,8,5,2122
 I1,2021-08-21,Verona,Sassuolo,2,3,A,12,15,4,8,2122
 I1,2021-08-21,Empoli,Lazio,1,3,A,16,8,5,5,2122
@@ -9388,6 +9444,26 @@ I1,2026-12-06,Juventus,Udinese,4,0,H,16,4,6,0,2627
 I1,2026-12-06,Milan,Parma,1,0,H,19,4,4,0,2627
 I1,2026-12-07,Venezia,Sassuolo,2,1,H,30,10,8,3,2627
 I1,2026-12-07,Fiorentina,Cagliari,3,1,H,27,5,11,3,2627
+I1,2026-12-11,Udinese,Frosinone,2,3,A,19,19,5,11,2627
+I1,2026-12-12,Cagliari,Venezia,0,0,D,16,11,4,1,2627
+I1,2026-12-12,Lecce,Sassuolo,0,1,A,15,11,3,2,2627
+I1,2026-12-12,Como,Bologna,2,1,H,15,12,5,3,2627
+I1,2026-12-13,Lazio,Roma,2,1,H,6,18,2,2,2627
+I1,2026-12-13,Inter,Torino,3,3,D,24,12,7,5,2627
+I1,2026-12-13,Parma,Fiorentina,1,0,H,13,21,2,3,2627
+I1,2026-12-13,Napoli,Milan,1,1,D,13,13,8,7,2627
+I1,2026-12-14,Atalanta,Genoa,3,0,H,20,12,8,3,2627
+I1,2026-12-14,Juventus,Monza,1,2,A,13,5,3,2,2627
+I1,2026-12-18,Frosinone,Lazio,2,6,A,21,17,8,9,2627
+I1,2026-12-18,Lecce,Inter,1,5,A,18,8,8,7,2627
+I1,2026-12-19,Sassuolo,Parma,4,1,H,24,9,8,2,2627
+I1,2026-12-19,Milan,Como,1,1,D,17,13,4,3,2627
+I1,2026-12-19,Roma,Juventus,0,3,A,13,16,5,10,2627
+I1,2026-12-20,Fiorentina,Bologna,1,3,A,13,12,7,7,2627
+I1,2026-12-20,Torino,Cagliari,1,0,H,13,12,5,5,2627
+I1,2026-12-20,Venezia,Monza,1,2,A,6,17,3,4,2627
+I1,2026-12-20,Genoa,Udinese,0,2,A,9,13,2,8,2627
+I1,2026-12-20,Atalanta,Napoli,2,2,D,11,18,4,5,2627
 SP1,2021-08-13,Valencia,Getafe,1,0,H,4,22,2,4,2122
 SP1,2021-08-14,Cadiz,Levante,1,1,D,7,12,2,3,2122
 SP1,2021-08-14,Mallorca,Betis,1,1,D,6,10,2,1,2122
@@ -11440,3 +11516,23 @@ SP1,2026-12-06,Ath Bilbao,Real Madrid,1,1,D,18,9,5,3,2627
 SP1,2026-12-06,Getafe,Valencia,0,3,A,19,5,4,3,2627
 SP1,2026-12-06,Ath Madrid,Betis,5,6,A,15,13,7,9,2627
 SP1,2026-12-07,Sevilla,Malaga,6,1,H,17,9,9,1,2627
+SP1,2026-12-11,Elche,Sevilla,0,0,D,14,9,2,3,2627
+SP1,2026-12-12,Levante,Alaves,3,3,D,15,9,5,4,2627
+SP1,2026-12-12,Villarreal,Vallecano,2,0,H,23,13,7,2,2627
+SP1,2026-12-12,Malaga,Barcelona,0,6,A,7,21,2,12,2627
+SP1,2026-12-12,Betis,Santander,1,1,D,23,8,6,4,2627
+SP1,2026-12-13,Ath Madrid,Valencia,2,2,D,12,4,2,3,2627
+SP1,2026-12-13,La Coruna,Ath Bilbao,1,1,D,4,25,1,4,2627
+SP1,2026-12-13,Sociedad,Getafe,2,0,H,13,12,5,3,2627
+SP1,2026-12-13,Real Madrid,Osasuna,5,0,H,29,7,10,0,2627
+SP1,2026-12-14,Espanol,Celta,1,1,D,21,13,6,4,2627
+SP1,2026-12-19,Sevilla,Santander,4,0,H,23,11,10,3,2627
+SP1,2026-12-19,Valencia,Espanol,0,2,A,14,13,4,6,2627
+SP1,2026-12-19,Osasuna,Villarreal,1,3,A,15,15,6,6,2627
+SP1,2026-12-19,Barcelona,Sociedad,3,0,H,20,11,7,4,2627
+SP1,2026-12-20,Vallecano,Malaga,3,2,H,17,17,8,4,2627
+SP1,2026-12-20,Celta,Ath Madrid,0,2,A,13,17,3,6,2627
+SP1,2026-12-20,Alaves,Elche,2,0,H,18,7,7,2,2627
+SP1,2026-12-20,Getafe,Levante,1,0,H,16,5,2,2,2627
+SP1,2026-12-20,La Coruna,Real Madrid,0,3,A,14,14,7,6,2627
+SP1,2026-12-21,Ath Bilbao,Betis,2,1,H,18,11,4,4,2627
