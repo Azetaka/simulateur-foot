@@ -1,11 +1,49 @@
 Championnat,Date,Heure,HomeTeam,AwayTeam
-E0,2026-12-29,19:30,Hull,Leeds
-E0,2026-12-29,19:30,Tottenham,Brighton
-E0,2026-12-29,20:15,Everton,Man City
-E0,2026-12-30,19:30,Coventry,Brentford
-E0,2026-12-30,19:30,Crystal Palace,Bournemouth
-E0,2026-12-30,19:30,Fulham,Arsenal
-E0,2026-12-30,19:30,Man United,Sunderland
-E0,2026-12-30,19:30,Newcastle,Nott'm Forest
-E0,2026-12-30,20:15,Aston Villa,Liverpool
-E0,2026-12-30,20:15,Ipswich,Chelsea
+E0,2027-01-01,20:00,Leeds,Everton
+E0,2027-01-02,12:30,Brighton,Man United
+E0,2027-01-02,15:00,Arsenal,Ipswich
+E0,2027-01-02,15:00,Brentford,Crystal Palace
+E0,2027-01-02,15:00,Liverpool,Coventry
+E0,2027-01-02,15:00,Nott'm Forest,Fulham
+E0,2027-01-02,15:00,Sunderland,Hull
+E0,2027-01-02,17:30,Bournemouth,Aston Villa
+E0,2027-01-03,14:00,Chelsea,Newcastle
+E0,2027-01-03,16:30,Man City,Tottenham
+F1,2027-01-02,16:00,Brest,Marseille
+F1,2027-01-02,20:00,Lorient,Auxerre
+F1,2027-01-02,20:00,Monaco,Nice
+F1,2027-01-02,20:00,Toulouse,Angers
+F1,2027-01-02,20:00,Troyes,Rennes
+F1,2027-01-03,14:00,Le Mans,Lyon
+F1,2027-01-03,16:15,Lille,Strasbourg
+F1,2027-01-03,16:15,Paris FC,Le Havre
+F1,2027-01-03,19:45,Lens,Paris SG
+F2,2027-01-02,18:00,Clermont,Pau FC
+F2,2027-01-02,18:00,Dijon,Nantes
+F2,2027-01-02,18:00,Dunkerque,Boulogne
+F2,2027-01-02,18:00,Grenoble,Sochaux
+F2,2027-01-02,18:00,Montpellier,Guingamp
+F2,2027-01-02,18:00,Rodez,Red Star
+F2,2027-01-04,19:45,Annecy,St Etienne
+F2,2027-01-04,19:45,Metz,Nancy
+F2,2027-01-04,19:45,Reims,Laval
+I1,2027-01-02,11:30,Cagliari,Genoa
+I1,2027-01-02,14:00,Fiorentina,Lazio
+I1,2027-01-02,14:00,Torino,Venezia
+I1,2027-01-02,17:00,Roma,Frosinone
+I1,2027-01-02,19:45,Monza,Milan
+I1,2027-01-03,11:30,Inter,Sassuolo
+I1,2027-01-03,14:00,Como,Lecce
+I1,2027-01-03,14:00,Udinese,Atalanta
+I1,2027-01-03,17:00,Parma,Napoli
+I1,2027-01-03,19:45,Bologna,Juventus
+SP1,2027-01-02,13:00,Vallecano,Ath Madrid
+SP1,2027-01-02,15:15,Levante,Valencia
+SP1,2027-01-02,17:30,Sociedad,Osasuna
+SP1,2027-01-02,20:00,Espanol,Barcelona
+SP1,2027-01-03,13:00,Villarreal,Sevilla
+SP1,2027-01-03,15:15,Real Madrid,Getafe
+SP1,2027-01-03,17:30,Malaga,Elche
+SP1,2027-01-03,17:30,Santander,Ath Bilbao
+SP1,2027-01-03,20:00,Celta,La Coruna
+SP1,2027-01-04,20:00,Betis,Alaves

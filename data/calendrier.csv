@@ -179,16 +179,6 @@ D1,2027-05-22,15:30,Mainz,Stuttgart
 D1,2027-05-22,15:30,RB Leipzig,Hoffenheim
 D1,2027-05-22,15:30,Schalke 04,Leverkusen
 D1,2027-05-22,15:30,Union Berlin,M'gladbach
-E0,2026-12-29,20:30,Hull,Leeds
-E0,2026-12-29,20:30,Tottenham,Brighton
-E0,2026-12-29,21:15,Everton,Man City
-E0,2026-12-30,20:30,Coventry,Brentford
-E0,2026-12-30,20:30,Crystal Palace,Bournemouth
-E0,2026-12-30,20:30,Fulham,Arsenal
-E0,2026-12-30,20:30,Man United,Sunderland
-E0,2026-12-30,20:30,Newcastle,Nott'm Forest
-E0,2026-12-30,21:15,Aston Villa,Liverpool
-E0,2026-12-30,21:15,Ipswich,Chelsea
 E0,2027-01-01,21:00,Leeds,Everton
 E0,2027-01-02,13:30,Brighton,Man United
 E0,2027-01-02,16:00,Arsenal,Ipswich
@@ -434,15 +424,15 @@ F1,2027-02-06,21:00,Rennes,Lyon
 F1,2027-02-06,21:00,Strasbourg,Paris FC
 F1,2027-02-06,21:00,Troyes,Lille
 F1,2027-02-07,20:45,Paris SG,Marseille
-F1,2027-02-13,21:00,Auxerre,Strasbourg
+F1,2027-02-13,20:45,Auxerre,Strasbourg
+F1,2027-02-13,20:45,Lorient,Le Havre
+F1,2027-02-13,20:45,Paris FC,Troyes
 F1,2027-02-13,21:00,Brest,Rennes
 F1,2027-02-13,21:00,Le Mans,Paris SG
 F1,2027-02-13,21:00,Lille,Nice
-F1,2027-02-13,21:00,Lorient,Le Havre
 F1,2027-02-13,21:00,Lyon,Lens
 F1,2027-02-13,21:00,Marseille,Angers
-F1,2027-02-13,21:00,Paris FC,Troyes
-F1,2027-02-13,21:00,Toulouse,Monaco
+F1,2027-02-14,15:00,Toulouse,Monaco
 F1,2027-02-20,21:00,Angers,Paris FC
 F1,2027-02-20,21:00,Le Havre,Lyon
 F1,2027-02-20,21:00,Lens,Troyes
@@ -605,15 +595,15 @@ F2,2027-01-29,20:00,Sochaux,Reims
 F2,2027-01-30,14:00,Nancy,Boulogne
 F2,2027-01-30,14:00,Nantes,Guingamp
 F2,2027-01-30,20:00,St Etienne,Dunkerque
+F2,2027-02-05,20:00,Guingamp,Dunkerque
+F2,2027-02-05,20:00,Laval,Dijon
 F2,2027-02-05,21:00,Boulogne,Clermont
-F2,2027-02-05,21:00,Grenoble,St Etienne
-F2,2027-02-05,21:00,Guingamp,Dunkerque
-F2,2027-02-05,21:00,Laval,Dijon
 F2,2027-02-05,21:00,Metz,Annecy
 F2,2027-02-05,21:00,Red Star,Montpellier
 F2,2027-02-05,21:00,Reims,Nancy
 F2,2027-02-05,21:00,Rodez,Nantes
 F2,2027-02-05,21:00,Sochaux,Pau FC
+F2,2027-02-06,20:00,Grenoble,St Etienne
 F2,2027-02-12,20:00,Annecy,Sochaux
 F2,2027-02-12,20:00,Clermont,Laval
 F2,2027-02-12,20:00,Dijon,Grenoble
@@ -623,15 +613,15 @@ F2,2027-02-13,14:00,Montpellier,Reims
 F2,2027-02-13,14:00,Nantes,Boulogne
 F2,2027-02-13,20:00,St Etienne,Metz
 F2,2027-02-15,20:45,Dunkerque,Pau FC
-F2,2027-02-19,21:00,Boulogne,St Etienne
-F2,2027-02-19,21:00,Dunkerque,Nancy
-F2,2027-02-19,21:00,Grenoble,Rodez
-F2,2027-02-19,21:00,Guingamp,Clermont
-F2,2027-02-19,21:00,Laval,Annecy
-F2,2027-02-19,21:00,Metz,Montpellier
-F2,2027-02-19,21:00,Pau FC,Red Star
-F2,2027-02-19,21:00,Reims,Nantes
-F2,2027-02-19,21:00,Sochaux,Dijon
+F2,2027-02-19,20:00,Dunkerque,Nancy
+F2,2027-02-19,20:00,Grenoble,Rodez
+F2,2027-02-19,20:00,Guingamp,Clermont
+F2,2027-02-19,20:00,Laval,Annecy
+F2,2027-02-19,20:00,Pau FC,Red Star
+F2,2027-02-20,14:00,Metz,Montpellier
+F2,2027-02-20,14:00,Reims,Nantes
+F2,2027-02-20,20:00,Boulogne,St Etienne
+F2,2027-02-22,20:45,Sochaux,Dijon
 F2,2027-02-26,21:00,Annecy,Reims
 F2,2027-02-26,21:00,Clermont,Dunkerque
 F2,2027-02-26,21:00,Dijon,Nancy
